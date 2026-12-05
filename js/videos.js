@@ -268,8 +268,9 @@
   };
 
   const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
-  // One preview card: thumbnail, who made it, and the title. Opens the video on YouTube in a new tab.
-  const card = (id, title, who) => h('a', { class: 'vcard', href: YT + 'watch?v=' + id, target: '_blank', rel: 'noopener', title: title },
+  // One preview card: thumbnail, who made it, and the title. A click plays the video in the page
+  // (see M.videos); the href is kept so "open in new tab" still goes to YouTube.
+  const card = (id, title, who) => h('a', { class: 'vcard', href: YT + 'watch?v=' + id, target: '_blank', rel: 'noopener', title: title, 'data-id': id, 'data-who': who },
     h('span', { class: 'vthumb' }, h('img', { src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', alt: '', loading: 'lazy', width: '320', height: '180' }), h('span', { class: 'vplay', 'aria-hidden': 'true' }, '▶')),
     h('span', { class: 'vwho' }, who), h('span', { class: 'vtitle' }, title));
 
@@ -290,7 +291,30 @@
     (oct[key] || []).forEach(v => cards.push(card(v[0], v[1], 'The Organic Chemistry Tutor')));
     const q = octQuery[key] || l.title;
     more.push(ext(YT + '@TheOrganicChemistryTutor/search?query=' + encodeURIComponent(q), 'The Organic Chemistry Tutor: search “' + q + '”'));
-    const kids = [h('div', { class: 'vhead' }, h('b', null, 'Video lessons'), h('span', { class: 'hint' }, cards.length > 2 ? 'Scroll sideways for more. Videos open on YouTube.' : 'Videos open on YouTube.'))];
+    // In-page player: built when a card is clicked, removed when closed or when the page changes.
+    const player = h('div', { class: 'vplayer' }); player.hidden = true;
+    const stop = () => { player.hidden = true; player.innerHTML = ''; cards.forEach(c => c.classList.remove('playing')); };
+    const play = c => {
+      const id = c.dataset.id, title = c.getAttribute('title');
+      cards.forEach(x => x.classList.toggle('playing', x === c));
+      player.innerHTML = '';
+      player.append(
+        h('div', { class: 'vframe' }, h('iframe', {
+          src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', title: title,
+          allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+          allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin', loading: 'lazy' })),
+        h('div', { class: 'vbar' },
+          h('span', { class: 'vnow' }, h('b', null, c.dataset.who), ' · ' + title),
+          ext(YT + 'watch?v=' + id, 'YouTube ↗'),
+          M.btn('Close', stop, 'ghost sm')));
+      player.hidden = false;
+      player.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    cards.forEach(c => c.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // let "open in new tab" through
+      e.preventDefault(); play(c);
+    }));
+    const kids = [h('div', { class: 'vhead' }, h('b', null, 'Video lessons'), h('span', { class: 'hint' }, cards.length > 2 ? 'Tap a video to play it here. Swipe sideways for more.' : 'Tap a video to play it here.')), player];
     if (cards.length) kids.push(h('div', { class: 'vrow' }, cards));
     kids.push(h('p', { class: 'vmore' }, 'More: ', more.map((a, i) => [i ? ' · ' : '', a])));
     return h('div', { class: 'videos' }, kids);

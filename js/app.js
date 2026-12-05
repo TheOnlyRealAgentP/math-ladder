@@ -15,7 +15,12 @@
   const applyTheme = t => { document.documentElement.setAttribute('data-theme', t); M.redrawPlots && M.redrawPlots(); };
   applyTheme(M.store.get('theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   $('#themeBtn').addEventListener('click', () => { const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; M.store.set('theme', t); applyTheme(t); });
-  $('#menuBtn').addEventListener('click', () => side.classList.toggle('open'));
+  // Phone layout: the sidebar is a drawer with a backdrop, and the search box opens from an icon.
+  const backdrop = $('#backdrop'), topbar = $('.topbar');
+  const drawer = open => { side.classList.toggle('open', open); backdrop.hidden = !open; };
+  $('#menuBtn').addEventListener('click', () => drawer(!side.classList.contains('open')));
+  backdrop.addEventListener('click', () => drawer(false));
+  $('#searchBtn').addEventListener('click', () => { const on = topbar.classList.toggle('searching'); if (on) $('#search').focus(); });
 
   // ---------- hydrate interactive blocks inside lesson HTML ----------
   function hydrate(root) {
@@ -181,7 +186,7 @@
   // ---------- router ----------
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-    results.hidden = true; search.value = ''; side.classList.remove('open');
+    results.hidden = true; search.value = ''; drawer(false); topbar.classList.remove('searching');
     try {
       if (!parts[0]) home();
       else if (parts[0] === 'course') coursePage(parts[1]);

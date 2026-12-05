@@ -21,7 +21,10 @@
       this.read = h('div', { class: 'readout' }); this.read.hidden = true;
       this.wrap.appendChild(this.read);
       parent.appendChild(this.wrap);
-      this.canvas.style.touchAction = (this.o.zoom || this.o.onDrag) ? 'none' : 'pan-y';
+      // On touch screens a zoom-only plot must not trap the page: one finger moving up or down scrolls the page,
+      // sideways pans the plot, and two fingers pinch-zoom. Plots with draggable points keep full control.
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      this.canvas.style.touchAction = this.o.onDrag || (this.o.zoom && !coarse) ? 'none' : 'pan-y';
       this.canvas.style.cursor = this.o.onDrag || this.o.onClick ? 'crosshair' : (this.o.pan ? 'grab' : 'default');
       this._bind();
       this.ro = new ResizeObserver(() => this.resize());

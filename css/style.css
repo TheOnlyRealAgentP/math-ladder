@@ -41,7 +41,9 @@ code { background: var(--panel2); padding: .1em .35em; border-radius: 4px; font-
 .searchresults a:hover, .searchresults a.sel { background: var(--accent-soft); text-decoration: none; }
 .searchresults small { color: var(--muted); margin-left: .4rem; }
 .iconbtn { border: 1px solid var(--border); background: var(--panel); color: var(--text); width: 36px; height: 36px; border-radius: 8px; font-size: 1.05rem; cursor: pointer; flex: none; }
-#menuBtn { display: none; }
+#menuBtn, #searchBtn { display: none; }
+.backdrop { position: fixed; inset: 56px 0 0 0; z-index: 35; background: rgba(10, 12, 25, .45); }
+.backdrop[hidden] { display: none; }
 
 .shell { display: flex; min-height: calc(100vh - 56px); }
 .sidebar { width: 270px; flex: none; background: var(--panel); border-right: 1px solid var(--border); padding: 1rem .7rem 3rem;
@@ -97,6 +99,14 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); border-color:
 .vwho { font-size: .75rem; font-weight: 600; color: var(--accent); }
 .vtitle { font-size: .86rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .vmore { font-size: .85rem; margin: .3rem 0 0; }
+.vcard.playing .vthumb { outline: 3px solid var(--accent); outline-offset: 1px; }
+.vcard.playing .vplay { background: var(--accent); }
+.vplayer { margin: 0 0 .8rem; }
+.vframe { position: relative; aspect-ratio: 16 / 9; max-height: 70vh; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; }
+.vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vbar { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; font-size: .88rem; }
+.vnow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vbar a { white-space: nowrap; }
 .box.warn { border-color: var(--c4); }
 .box > b:first-child, .box > strong:first-child { display: block; margin-bottom: .2rem; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
@@ -180,7 +190,67 @@ footer.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--b
   .brand { font-size: 0; gap: 0; }
   .keypad button { font-size: .85rem; }
 }
-@media (max-width: 560px) {
-  .searchwrap { display: none; }
-  .toplinks { margin-left: auto; }
+@media (min-width: 901px) { .backdrop { display: none; } }
+@media (max-width: 900px) {
+  .sidebar { width: min(86vw, 310px); padding-bottom: calc(3rem + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  .sidebar a { padding: .55rem .6rem; }
+  .sidebar .sub a { padding-left: 1.7rem; }
 }
+
+/* ---------- phones ---------- */
+@media (max-width: 560px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.18rem; margin-top: 1.4rem; }
+  .topbar { gap: .4rem; padding: 0 max(.6rem, env(safe-area-inset-right)) 0 max(.6rem, env(safe-area-inset-left)); }
+  .toplinks { margin-left: 0; flex: 1; min-width: 0; }
+  .toplinks a { padding: .5rem .4rem; }
+  .iconbtn { width: 40px; height: 40px; }
+  #searchBtn { display: block; }
+  .searchwrap { display: none; position: absolute; top: 56px; left: 0; right: 0; max-width: none; margin: 0; padding: .5rem .7rem; background: var(--panel); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .topbar.searching .searchwrap { display: block; }
+  .searchresults { position: static; margin-top: .4rem; max-height: 55vh; }
+  .searchresults a { padding: .6rem; }
+
+  .main { padding: 1rem max(.8rem, env(safe-area-inset-right)) calc(4rem + env(safe-area-inset-bottom)) max(.8rem, env(safe-area-inset-left)); }
+  .lesson { overflow-wrap: break-word; }
+  .lesson ul, .lesson ol { padding-left: 1.15rem; }
+  .card, .widget, .quiz { padding: .8rem; border-radius: 12px; }
+  .box { padding: .6rem .75rem; }
+  .grid { grid-template-columns: 1fr; gap: .7rem; }
+  table.t { font-size: .88rem; }
+  table.t th, table.t td { padding: .3rem .45rem; }
+
+  /* 16px inputs stop iOS from zooming the page on focus; 44px targets are easier to hit */
+  input[type=text], input[type=number], input[type=search], select, textarea { font-size: 16px; min-height: 44px; }
+  button.btn { min-height: 44px; }
+  button.btn.sm { min-height: 36px; }
+  .controls { gap: .5rem .7rem; }
+  .ctl { min-width: 110px; flex-basis: 110px; }
+  .ctl.grow { flex-basis: 100%; }
+  .out { padding: .6rem .7rem; }
+  .out .row > span:first-child { min-width: 0; flex-basis: 100%; }
+  .plot .pz button { width: 38px; height: 38px; }
+  .keypad { gap: 5px; }
+  .keypad button { padding: .75rem 0; font-size: .9rem; }
+  .matrix input { width: 54px; }
+
+  .quiz .ansrow input { flex-basis: 100%; }
+  .quiz .ansrow button { flex: 1 1 auto; }
+  .quiz .choices button { flex: 1 1 40%; min-height: 44px; }
+  .lessonnav { flex-direction: column; align-items: stretch; margin-top: 1.8rem; }
+  .lessonnav a.btnlink, .lessonnav button { text-align: center; padding: .7rem 1rem; }
+  .lessonlist a { padding: .8rem; }
+
+  .videos { padding: .7rem; margin-left: -.2rem; margin-right: -.2rem; }
+  .vhead .hint { margin-top: 0; }
+  .vcard { flex-basis: 66vw; max-width: 250px; }
+  .vbar { flex-wrap: wrap; gap: .4rem .8rem; }
+  .vnow { flex-basis: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+@media (max-width: 380px) {
+  .toplinks a { font-size: .8rem; padding: .5rem .3rem; }
+  .keypad button { font-size: .82rem; }
+}
+/* phones held sideways: keep the player inside the screen */
+@media (max-height: 480px) and (orientation: landscape) { .vframe { max-height: 78vh; aspect-ratio: auto; height: 78vh; } }
