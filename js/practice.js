@@ -120,6 +120,7 @@
     next();
   };
   M.checkAnswer = check;
+  M.answerHTML = answerHTML;
 
   // =================== ARITHMETIC ===================
   G('arith.add', 'Addition', () => { const a = R(12, 999), b = R(12, 999); return { q: T(a + ' + ' + b + ' = \\,?'), a: a + b }; });

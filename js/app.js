@@ -51,7 +51,7 @@
     page('wide',
       h('div', { class: 'hero' },
         h('h1', null, 'Climb from 2 + 2 to differential equations.'),
-        h('p', { class: 'lead' }, M.courses.length + ' courses, ' + total + ' lessons, ' + M.genList.length + ' kinds of unlimited practice problems and ' + M.calcs.length + ' calculators. Every lesson has something to drag, type or solve.'),
+        h('p', { class: 'lead' }, M.courses.length + ' courses, ' + total + ' lessons, ' + M.genList.length + ' kinds of unlimited practice problems, printable worksheets and tests, and ' + M.calcs.length + ' calculators. Every lesson has something to drag, type or solve.'),
         h('p', null,
           next ? h('a', { href: '#/lesson/' + next[0].id + '/' + next[1].id }, M.btn(fin ? 'Continue: ' + next[1].title + ' →' : 'Start with lesson 1 →', null)) : h('span', { class: 'pill' }, 'Every lesson complete. Nicely done.'),
           ' ', h('a', { href: '#/calculators' }, M.btn('Browse calculators', null, 'ghost')),
@@ -74,6 +74,9 @@
       h('h1', null, c.title), h('p', { class: 'lead' }, c.blurb),
       h('p', null, h('span', { class: 'pill' }, progress(c) + ' of ' + c.lessons.length + ' lessons complete')),
       h('ol', { class: 'lessonlist' }, c.lessons.map((l, k) => h('li', { class: isDone(c.id, l.id) ? 'done' : '' }, h('a', { href: '#/lesson/' + c.id + '/' + l.id }, h('span', { class: 'n' }, isDone(c.id, l.id) ? '✓' : k + 1), h('span', null, l.title))))),
+      h('h2', null, 'Worksheets and tests'),
+      h('p', null, h('b', null, 'Chapter test: '), M.sheets.forms('#/test/' + c.id), h('span', { class: 'hint' }, ' · online or printed. Each lesson also has its own worksheet.')),
+      M.sheets.chaptersFor(c).length ? h('p', null, h('b', null, 'Tests by textbook chapter (Stewart): '), M.sheets.chaptersFor(c).map((ch, k) => [k ? ' · ' : '', h('a', { href: '#/test/stewart/' + ch.n }, 'Ch. ' + ch.n + ' ' + ch.title)]), ' · ', h('a', { href: '#/worksheets/stewart' }, 'pacing guide')) : null,
       h('h2', null, 'Mixed practice'),
       (() => { const q = h('div'); setTimeout(() => M.quiz(q, M.genList.filter(g => g.startsWith(c.prefix + '.')), c.title + ' review')); return q; })(),
       h('div', { class: 'lessonnav' },
@@ -86,15 +89,17 @@
     document.title = l.title + ' — ' + c.title + ' — Math Ladder';
     const flat = []; M.courses.forEach(cc => cc.lessons.forEach(ll => flat.push([cc, ll])));
     const idx = flat.findIndex(([cc, ll]) => cc === c && ll === l), prev = flat[idx - 1], nxt = flat[idx + 1];
-    const body = h('div', { class: 'lesson', html: l.html });
+    const body = h('div', { class: 'lesson', html: l.html }), gens = M.lessonGens(c, l), book = M.sheets.forLesson(c, l);
     const mark = M.btn('', () => { setDone(cid, lid, !isDone(cid, lid)); label(); sidebar(); }, 'ghost');
     const label = () => { mark.textContent = isDone(cid, lid) ? '✓ Completed (click to undo)' : 'Mark lesson complete'; };
     label();
     page('',
       h('div', { class: 'crumbs' }, h('a', { href: '#/' }, 'Learn'), ' / ', h('a', { href: '#/course/' + c.id }, c.title), ' / Lesson ' + (c.lessons.indexOf(l) + 1) + ' of ' + c.lessons.length),
       h('h1', null, l.title), M.videos(c, l), body,
-      l.practice && l.practice.length ? h('h2', null, 'Practice') : null,
-      l.practice && l.practice.length ? h('div', { 'data-practice': l.practice.join(','), 'data-title': 'Practice: ' + l.title }) : null,
+      gens.length ? h('h2', null, 'Practice') : null,
+      gens.length ? h('div', { 'data-practice': gens.join(','), 'data-title': 'Practice: ' + l.title }) : null,
+      gens.length ? h('p', { class: 'sheetlinks' }, h('a', { class: 'btnlink', href: '#/worksheet/' + cid + '/' + lid }, 'Worksheet for this lesson'), ' ', h('a', { class: 'btnlink', href: '#/test/' + cid }, c.title + ' chapter test'), h('span', { class: 'hint' }, ' Work them online or print them.')) : null,
+      book.length ? h('p', { class: 'hint' }, 'Textbook pacing (Stewart, Calculus: Early Transcendentals): ', book.map((s, k) => [k ? ' · ' : '', h('a', { href: '#/worksheet/stewart/' + s[0] }, '§' + s[0] + ' ' + s[1])])) : null,
       h('div', { class: 'lessonnav' },
         prev ? h('a', { class: 'btnlink', href: '#/lesson/' + prev[0].id + '/' + prev[1].id }, '← ' + prev[1].title) : h('span'),
         mark,
@@ -144,6 +149,7 @@
   function notFound() { page('', h('h1', null, 'Page not found'), h('p', null, h('a', { href: '#/' }, 'Back to the start'))); }
 
   // ---------- sidebar + search ----------
+  const sheetRoute = /^(worksheets?|test)$/;
   function sidebar() {
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     const cur = parts[0] === 'course' ? parts[1] : parts[0] === 'lesson' ? parts[1] : null;
@@ -156,9 +162,10 @@
     side.append(h('h4', null, 'Tools'),
       h('a', { href: '#/calculators', class: parts[0] === 'calculators' || parts[0] === 'calc' ? 'active' : '' }, 'All calculators'),
       h('a', { href: '#/practice', class: parts[0] === 'practice' ? 'active' : '' }, 'Practice problems'),
+      h('a', { href: '#/worksheets', class: sheetRoute.test(parts[0]) ? 'active' : '' }, 'Worksheets and tests'),
       h('a', { href: '#/calc/graph' }, 'Graphing calculator'), h('a', { href: '#/calc/scientific' }, 'Scientific calculator'));
     document.querySelectorAll('.toplinks a').forEach(a => {
-      const n = a.dataset.nav, on = n === 'calculators' ? /^calc/.test(parts[0]) : n === 'practice' ? parts[0] === 'practice' : !/^(calc|practice)/.test(parts[0]);
+      const n = a.dataset.nav, on = n === 'calculators' ? /^calc/.test(parts[0]) : n === 'practice' ? parts[0] === 'practice' : n === 'worksheets' ? sheetRoute.test(parts[0]) : !/^(calc|practice|worksheet|test)/.test(parts[0]);
       a.classList.toggle('active', on);
     });
   }
@@ -194,6 +201,8 @@
       else if (parts[0] === 'calculators') calcIndex();
       else if (parts[0] === 'calc') calcPage(parts[1]);
       else if (parts[0] === 'practice') practicePage(parts[1]);
+      else if (parts[0] === 'worksheets') page('', M.sheets.index(parts[1]));
+      else if (parts[0] === 'worksheet' || parts[0] === 'test') { const s = M.sheets.page(parts[0], parts.slice(1)); s ? page('sheetpage', s) : notFound(); }
       else notFound();
     } catch (e) { console.error(e); page('', h('h1', null, 'Something went wrong'), h('p', { class: 'err' }, e.message)); }
     sidebar(); window.scrollTo(0, 0); M.redrawPlots();

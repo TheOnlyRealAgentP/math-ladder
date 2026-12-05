@@ -267,6 +267,81 @@
     'differential-equations/numerical': 'Euler’s method differential equations'
   };
 
+  // Steve Crow (@crowsmathclass): lecture and worked-example videos, only where he has one on the topic.
+  const crow = {
+    'arithmetic/place-value': [['BmeGLGosDkI', 'Decimal Place Value'], ['dfckwbvC1nA', 'Rounding Decimals']],
+    'arithmetic/order-of-operations': [['EjiEbtvnx6s', 'Order Of Operations (With 9 Examples)'], ['ann2Wvrd_Nw', 'Exponents and Order of Operations']],
+    'arithmetic/fractions': [['YJzHJ__MY7s', 'Writing Fractions in Lowest Terms'], ['_ra9B1GiQs0', 'Adding and Subtracting Signed Fractions'], ['aLVG8v1r54I', 'Multiplying and Dividing Fractions']],
+    'arithmetic/decimals-percents': [['6J48pQ3z4VY', 'Converting Fractions to Decimals'], ['cN5yfbThMPA', 'Percent Word Problems']],
+    'arithmetic/factors-primes': [['SxkcxtWaq_4', 'Prime Factorization'], ['yjZTp88dDSM', 'How To Find The Greatest Common Factor'], ['N01GbQEm79o', 'How To Find The Least Common Multiple']],
+    'prealgebra/integers': [['eYbCuut-ZEA', 'Adding and Subtracting Integers']],
+    'prealgebra/exponents-roots': [['s9Iyhk0EBkU', 'Simplify Integer Exponents'], ['KhgBKjc7TQU', 'Simplifying Radicals 1 of 3']],
+    'prealgebra/ratios-proportions': [['brh34q0wLL0', 'Percent Proportion']],
+    'prealgebra/simple-equations': [['OtdGro3VpWM', 'Solving Equations Using Addition'], ['E0QD7g_dLQo', 'Solving Equations Using Division'], ['cNV0ODLqoyg', 'Solving Equations with Several Steps']],
+    'prealgebra/scientific-notation': [['QWvS0HzmKdg', 'How to Convert Standard Form To Scientific Notation'], ['oXdPTNstBSk', 'How to Convert Scientific Notation to Standard Form'], ['G8vlJlyqlQg', 'Scientific Notation - Multiplication']],
+    'algebra1/linear-equations': [['KyqucnVNFWw', 'Solving Linear Equations in One Variable'], ['YGf2HeXuREc', 'Solving Linear Equations With Fractions']],
+    'algebra1/inequalities': [['E_Y-WqlHWsw', 'Solving Linear Inequalities'], ['Arz_gl5fSM8', 'College Algebra - Linear And Absolute Value Inequalities']],
+    'algebra1/graphing-lines': [['EfREb4l5L1A', 'Slope-Intercept Form of a Line'], ['APwL501oVxA', 'Graphing Linear Equations Using the Slope and y-intercept'], ['Igy9dltYDfA', 'College Algebra - Slope, Equations of a Line, and Graphing']],
+    'algebra1/systems': [['xvE8nqQH_Xk', 'College Algebra - Systems Of Linear Equations In Two Variables'], ['j13VaXVAWa8', 'System of Equations Substitution Method']],
+    'algebra1/exponents-polynomials': [['o66g7Tl2_-o', 'College Algebra - Polynomials'], ['tfg_2hqg8xI', 'FOIL Method']],
+    'algebra1/factoring': [['b-BzCjGekYk', 'College Algebra - Factoring'], ['89Htuy2t9Io', 'Factoring 1 of 8']],
+    'algebra1/quadratics': [['2rUUrUFDvww', 'College Algebra - Quadratic Equations'], ['O3pH8pV5O-E', 'Solving Quadratic Equations by Completing the Square']],
+    'geometry/triangles': [['060Aa2gM30k', 'Algebra Word Problem - Pythagorean Theorem (Wheelchair Ramp)']],
+    'geometry/area-perimeter': [['hC45xbfATjg', 'Problem Solving Area'], ['H94i0awHAiM', 'Problem Solving Perimeter']],
+    'geometry/circles': [['zSUI_shyZsk', 'Area of Sector of a Circle']],
+    'geometry/volume': [['vAUzUa6nmcY', 'Area and Volume'], ['9YuWHodKKb8', 'Finding The Volume of a Cylinder']],
+    'geometry/coordinate-geometry': [['CAZr0dzcggg', 'College Algebra - Distance Formula, Midpoint Formula, And Circles'], ['ZGh5W7eKYM4', 'Distance and Midpoint of a line Segment']],
+    'algebra2/functions': [['oc3RC2k-knM', 'College Algebra - Functions'], ['1_vh_GytjmQ', 'College Algebra - Families Of Functions, Transformations, And Symmetry'], ['3otnH1kkXZ4', 'College Algebra - Inverse Functions']],
+    'algebra2/complex-numbers': [['g635QjDnAKk', 'College Algebra - Complex Numbers'], ['jwGfCu6jqkw', 'Multiplying Complex Numbers']],
+    'algebra2/polynomials': [['ys0sKLh3h1U', 'Synthetic Division'], ['1kA5CBHuDvk', 'Solve x^3-4x^2-7x+10 (Rational Roots Theorem)']],
+    'algebra2/rational-functions': [['LNIM7U3v_Ws', 'Finding Vertical Asymptotes of a Rational Function'], ['4l-ioT7BTf0', 'Finding Horizontal Asymptotes of a Rational Function']],
+    'algebra2/exponentials-logs': [['bxUOL-N14lI', 'College Algebra - Exponential Functions And Applications'], ['GvTelHlVEX4', 'College Algebra - Logarithmic Functions And Their Applications'], ['0WUPCzA6CuQ', 'College Algebra - Logarithmic Equations And Exponential Equations And Their Applications']],
+    'trigonometry/angles-radians': [['y9rmZDGQc0Q', 'Trigonometry - Angles And Degree Measure'], ['SVTJXGlYc1w', 'Trigonometry - Radian Measure, Arc Length, And Area']],
+    'trigonometry/right-triangles': [['rfJ8CdvnGgc', 'Trigonometry - Right Triangle Trigonometry'], ['e6iBp9rjZkI', 'Solving Right Triangles']],
+    'trigonometry/unit-circle': [['vNMJst8QCtk', 'Trigonometry - The Unit Circle And Graphing'], ['EDkNoE6ROiM', 'Trigonometry - Easy Way To Memorize The Unit Circle']],
+    'trigonometry/graphs': [['ImlGG3WB6Zk', 'Trigonometry - The General Sine Wave'], ['05MQGMpGxtk', 'Trigonometry - How To Find Amplitude, Period, Phase Shift, And Vertical Translation']],
+    'trigonometry/identities': [['y9ZDyMwFUXE', 'Trigonometry - Basic Identities'], ['CfKKzMbh9hY', 'Trigonometry - Verifying Identities'], ['mQuOzLz6iUE', 'Trigonometry - Basic Sine, Cosine, And Tangent Equations']],
+    'trigonometry/laws': [['UmFGyG2-RCc', 'Trigonometry - Law Of Sines And Law Of Cosines'], ['3zK0gvak1aU', 'Law of Cosines']],
+    'precalculus/conics': [['IkDuDt9AJpQ', 'Calculus - Conic Sections']],
+    'precalculus/vectors': [['leYBNj5oHyc', 'Trigonometry - Vectors'], ['Rbz7umRjC6E', 'Finding The Angle Between Two Vectors']],
+    'precalculus/polar-parametric': [['SCmJsKep9Gw', 'Calculus - Polar Coordinates'], ['coN0P4Ll0Q0', 'Calculus - Curves Defined By Parametric Equations']],
+    'precalculus/matrices': [['WR1d7Ml_j4w', 'Multiplying Matrices'], ['_BfmNYl_G14', 'Determinant of a 2X2 Matrix'], ['grpKIugY-QU', 'Inverse of a 2 X 2 Matrix Using The Formula']],
+    'precalculus/limits-preview': [['8h-kM43Z1nI', 'Calculating Limits by Factoring']],
+    'calculus1/limits': [['yCHuvppbw2s', 'Calculus - The Limit Of A Function'], ['KOYgcgMEXtk', 'Calculus - Calculating Limits Using The Limit Laws'], ['gJE3kbzaWUY', 'Calculus - Continuity'], ['o_7ka4jF1lE', 'Calculus - Limits At Infinity And Horizontal Asymptotes']],
+    'calculus1/derivative-definition': [['WKy0LwkWB8M', 'Calculus - The Tangent And Velocity Problems'], ['zHvFbXv7iwc', 'Calculus - Derivatives And Rates Of Change'], ['xlnCGxnp_Mo', 'Calculus - The Derivative As A Function']],
+    'calculus1/derivative-rules': [['nf-bT7oVAQ0', 'Calculus - Derivatives Of Polynomials And Exponential Functions'], ['HMVcIk67lsg', 'Calculus - The Product And Quotient Rules'], ['2l_wDR7uk6c', 'Calculus - Derivatives Of Trigonometric Functions']],
+    'calculus1/chain-rule': [['Czkj5n-V_C0', 'Calculus - The Chain Rule'], ['Lja2vtxtvWE', 'Calculus - Implicit Differentiation And Derivatives of Inverse Trigonometric Functions'], ['jWDZkQZf49g', 'Calculus - Related Rates']],
+    'calculus1/applications': [['2eoec08h2V4', 'Calculus - Maximum And Minimum Values'], ['gdgTAAE4KpI', 'Calculus - How Derivatives Affect The Shape Of Graphs'], ['6VW7pEwkWMs', 'Calculus - L\'Hopital\'s Rule'], ['MLhQyqQuDX4', 'Calculus - Optimization Problems']],
+    'calculus1/integrals': [['AHCtKT_URPg', 'Calculus - Antiderivatives'], ['wWskE0Oniac', 'Calculus - Areas And Distances'], ['OuvddWeEIb8', 'Calculus - The Definite Integral']],
+    'calculus1/ftc': [['P80vzWb-PHw', 'The Fundamental Theorem of Calculus Part 1']],
+    'calculus2/substitution-parts': [['D6diBUi0bEQ', 'Integration U-Substitution Trigonometric Functions'], ['GDYcCgKEOm0', 'Calculus - Integration By Parts']],
+    'calculus2/trig-partial': [['BGkZZQTSuY4', 'Calculus - Trigonometric Integrals'], ['c88pG2Rqbrs', 'Calculus - Trigonometric Substitution'], ['op2mQFY3OCk', 'Calculus - Integration Of Rational Functions By Partial Fractions']],
+    'calculus2/applications': [['fErW2O-bUjU', 'Calculus - Area Between Curves'], ['JTxHQV0XPI8', 'Calculus - Disk Method And Washer Method'], ['00J2Fewb2dI', 'Calculus - Shell Method'], ['SY1_pDpbeLA', 'Calculus - Arc Length']],
+    'calculus2/improper': [['b1Y7NReVVKQ', 'Calculus - Improper Integrals']],
+    'calculus2/series': [['U-r8ZrKnJPw', 'Geometric Series Determining Convergence and Divergence'], ['BpeHH49zLUU', 'Integral Test Example 1'], ['PBLL0oN0-v8', 'Limit Comparison Test Example 1']],
+    'calculus2/taylor': [['GF7UXgxIlnU', 'Calculus - Taylor Polynomials'], ['lezeLb_h9E0', 'Taylor Series']],
+    'calculus3/vectors-3d': [['Ih6SX0wt7LA', 'Calculus - Three-Dimensional Coordinate Systems'], ['QLYTv1x1O-w', 'Calculus - The Dot Product'], ['cUQxBCE7ht0', 'Calculus - The Cross Product'], ['41--YJgHOfc', 'Calculus - Equations of Lines And Planes']],
+    'calculus3/partial-derivatives': [['LdFWVx-gV9s', 'Calculus - Functions Of Several Variables'], ['fcDzzJoGD38', 'Calculus - Partial Derivatives'], ['WecvAzJiBRs', 'Calculus - Tangent Planes And Linear Approximations']],
+    'calculus3/gradient': [['CnVESngl63I', 'Calculus - The Chain Rule (Multivariable)'], ['jVktEvALhgs', 'Calculus - Directional Derivatives And The Gradient']],
+    'calculus3/optimization': [['8SUG1chsUOE', 'Calculus - Maximum And Minimum Values (Multi Variable)'], ['vXrhSHVW27E', 'Calculus - Lagrange Multipliers']],
+    'calculus3/multiple-integrals': [['0mDFMKiqVos', 'Calculus - Double Integrals Over Rectangles'], ['KM1g1R2TFD4', 'Calculus - Double Integrals Over General Regions'], ['lLRi44UZEGU', 'Calculus - Double Integrals In Polar Coordinates'], ['ZstO8hVEic8', 'Calculus - Triple Integrals']],
+    'calculus3/vector-calculus': [['-M4oW1RXs5g', 'Calculus - Vector Fields'], ['7UlXEz1N7jY', 'Calculus - Line Integrals'], ['r8pqUjjOzAE', 'Calculus - Fundamental Theorem Of Line Integrals']],
+    'linear-algebra/row-reduction': [['It3oN2adnbo', 'Gauss Jordan - Solving a System of Three Equations'], ['NqZ9KBXqbUY', 'Solving a System of Equations Using Matrices']],
+    'linear-algebra/matrix-algebra': [['WR1d7Ml_j4w', 'Multiplying Matrices'], ['KllqsEyNwBg', 'Inverse of a 3 X 3 Matrix']],
+    'linear-algebra/determinants': [['_BfmNYl_G14', 'Determinant of a 2X2 Matrix'], ['SHGoz9hcTJ0', 'Determinant of a 3X3 Matrix']],
+    'statistics/descriptive': [['5yJjnNXtacc', 'Statistics - Measures Of Central Tendency: Mean, Median, And Mode'], ['X8MtQpXH9cY', 'Statistics - Measures Of Variation (Standard Deviation and Variance)']],
+    'statistics/probability': [['FI5EQqB8NK4', 'Statistics - What Is Probability?'], ['LPksNCm_Z28', 'Statistics - Probability Rules And Compound Events'], ['uY_v-nHm8Fw', 'Conditional Probability']],
+    'statistics/counting': [['WSYPpk7vv8Y', 'Statistics - Trees And Counting Techniques'], ['fIJBQCKIeaw', 'Permutations'], ['dj6oWnTPNwY', 'Combinations']],
+    'statistics/distributions': [['q7H3cvsZWk8', 'Statistics - Binomial Probabilities'], ['WV0kvv9M_vQ', 'Finding Area Under A Curve Using Z Scores'], ['vrS1EpH3Yoo', 'Normal Distribution Word Problems']],
+    'statistics/inference': [['iFxK8U5dzYo', 'Confidence Intervals Sigma Known'], ['opn_HpsFBs8', 'Hypothesis Testing Sigma Known Right Tailed P-Value Method']],
+    'statistics/regression': [['8nPZYqYBcao', 'Linear Regression Least Squares Method'], ['kreWnfARO30', 'How To Calculate The Correlation Coefficient r']],
+    'differential-equations/introduction': [['hEXjDDCt7Rs', 'Differential Equations - Definitions And Terminology']],
+    'differential-equations/separable': [['wTvN-jjLThE', 'Differential Equations - Separable Equations'], ['w9SrEYKpqg4', 'Exponential Decay Half Life Example 1']],
+    'differential-equations/first-order-linear': [['6yCLizxX0o4', 'Differential Equations - Linear Equations'], ['CHUB-GDC--8', 'Linear First Order Differential Equation Ex. 1']],
+    'differential-equations/second-order': [['HHoz8_SrXho', 'Differential Equations - Homogeneous Linear Equations With Constant Coefficients'], ['r4HVx5TYKa4', 'Differential Equations Second Order Linear Homogeneous Equations']],
+    'differential-equations/nonhomogeneous': [['4QlogcniHbs', 'Differential Equations - Undetermined Coefficients - Superposition Approach'], ['U-Lv5q9rPGY', 'Differential Equations - Variation Of Parameter']],
+    'differential-equations/laplace': [['VQfHrG1o5Yk', 'LaPlace Transforms Ex. 1'], ['hGDzjWpyIrE', 'Solving Differential Equations Using LaPlace Transforms Ex. 1']]
+  };
   const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   // One preview card: thumbnail, who made it, and the title. A click plays the video in the page
   // (see M.videos); the href is kept so "open in new tab" still goes to YouTube.
@@ -288,8 +363,10 @@
     }
     // phase-plane behavior is decided by eigenvalues, so the systems lesson borrows that chapter
     if (key === 'differential-equations/systems') cards.push(card(B.eigenvalues[0], B.eigenvalues[1], '3Blue1Brown'));
+    (crow[key] || []).forEach(v => cards.push(card(v[0], v[1], 'Steve Crow')));
     (oct[key] || []).forEach(v => cards.push(card(v[0], v[1], 'The Organic Chemistry Tutor')));
     const q = octQuery[key] || l.title;
+    if (crow[key]) more.push(ext(YT + '@crowsmathclass/search?query=' + encodeURIComponent(q), 'Steve Crow: search “' + q + '”'));
     more.push(ext(YT + '@TheOrganicChemistryTutor/search?query=' + encodeURIComponent(q), 'The Organic Chemistry Tutor: search “' + q + '”'));
     // In-page player: built when a card is clicked, removed when closed or when the page changes.
     const player = h('div', { class: 'vplayer' }); player.hidden = true;
