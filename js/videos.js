@@ -96,22 +96,22 @@
     calculus3: ['PLDesaqWTN6ESk16YRmzuJ8f6-rnuy0Ry7', 'Calculus 3 (Full Length Videos)']
   };
 
-  // 3Blue1Brown, "Essence of linear algebra": lesson slug on 3blue1brown.com -> title
+  // 3Blue1Brown, "Essence of linear algebra": key -> [YouTube id, title]
   const B = {
-    'vectors': 'Vectors, what even are they?',
-    'span': 'Linear combinations, span, and basis vectors',
-    'linear-transformations': 'Linear transformations and matrices',
-    'matrix-multiplication': 'Matrix multiplication as composition',
-    '3d-transformations': 'Three-dimensional linear transformations',
-    'determinant': 'The determinant',
-    'inverse-matrices': 'Inverse matrices, column space and null space',
-    'nonsquare-matrices': 'Nonsquare matrices as transformations between dimensions',
-    'dot-products': 'Dot products and duality',
-    'cramers-rule': 'Cramer’s rule, explained geometrically',
-    'change-of-basis': 'Change of basis',
-    'eigenvalues': 'Eigenvectors and eigenvalues',
-    'quick-eigen': 'A quick trick for computing eigenvalues',
-    'abstract-vector-spaces': 'Abstract vector spaces'
+    'vectors': ['fNk_zzaMoSs', 'Vectors | Chapter 1, Essence of linear algebra'],
+    'span': ['k7RM-ot2NWY', 'Linear combinations, span, and basis vectors | Chapter 2'],
+    'linear-transformations': ['kYB8IZa5AuE', 'Linear transformations and matrices | Chapter 3'],
+    'matrix-multiplication': ['XkY2DOUCWMU', 'Matrix multiplication as composition | Chapter 4'],
+    '3d-transformations': ['rHLEWRxRGiM', 'Three-dimensional linear transformations | Chapter 5'],
+    'determinant': ['Ip3X9LOh2dk', 'The determinant | Chapter 6'],
+    'inverse-matrices': ['uQhTuRlWMxw', 'Inverse matrices, column space and null space | Chapter 7'],
+    'nonsquare-matrices': ['v8VSDg_WQlA', 'Nonsquare matrices as transformations between dimensions | Chapter 8'],
+    'dot-products': ['LyGKycYT2v0', 'Dot products and duality | Chapter 9'],
+    'cramers-rule': ['jBsC34PxzoM', 'Cramer’s rule, explained geometrically | Chapter 12'],
+    'change-of-basis': ['P2LTAUO1TdA', 'Change of basis | Chapter 13'],
+    'eigenvalues': ['PFDu9oVAE-g', 'Eigenvectors and eigenvalues | Chapter 14'],
+    'quick-eigen': ['e50Bj7jn9IQ', 'A quick trick for computing eigenvalues | Chapter 15'],
+    'abstract-vector-spaces': ['TgKwz5Ikpc8', 'Abstract vector spaces | Chapter 16']
   };
   const blue = {
     'row-reduction': ['inverse-matrices', 'cramers-rule'],
@@ -120,6 +120,88 @@
     'determinants': ['determinant', 'cramers-rule'],
     'vector-spaces': ['inverse-matrices', 'dot-products', 'change-of-basis', 'abstract-vector-spaces'],
     'eigenvalues': ['eigenvalues', 'quick-eigen', 'change-of-basis']
+  };
+
+  // The Organic Chemistry Tutor: specific videos per lesson, [YouTube id, title].
+  // Lessons with no entry get only the channel-search link (he has no video on that topic).
+  const oct = {
+    'arithmetic/place-value': [['LGRoPAPMZhA', 'Rounding Numbers and Rounding Decimals - The Easy Way!']],
+    'arithmetic/add-subtract': [['BZ4FjSXjzgg', 'Math - Addition | Basic Introduction'], ['r3qKojj4g4g', 'Subtraction - Math | Basic Introduction']],
+    'differential-equations/laplace': [['QKkdYW77xNI', 'Partial Fraction Decomposition (the algebra step used when inverting a transform)']],
+    'arithmetic/multiply-divide': [['e7WGZHTZm0I', 'Mathematics - Basic Multiplication & Long Division'], ['GiiuZ8sfw00', 'Long Division Made Easy - Examples With Large Numbers']],
+    'arithmetic/order-of-operations': [['saTBf8AO4Ok', 'Order of Operations - Made Easy!']],
+    'arithmetic/fractions': [['GvLIEiqxS6s', 'Fractions Basic Introduction - Adding, Subtracting, Multiplying & Dividing Fractions']],
+    'arithmetic/decimals-percents': [['Vb5c7ay0ziU', 'Fractions, Mixed Numbers, Decimals, & Percents - Review'], ['WYWPuG-8U5Q', 'Percentages Made Easy!']],
+    'arithmetic/factors-primes': [['gMDfjRivZys', 'How To Find the Greatest Common Factor Using Prime Factorization'], ['BSLem5-aDpI', 'How To Find The LCM of 3 Numbers - Plenty of Examples!']],
+    'prealgebra/integers': [['jVvvUiExjes', 'Adding and Subtracting Integers Using a Simple Method'], ['qVgvuLyc7YI', 'How To Subtract Negative Numbers']],
+    'prealgebra/exponents-roots': [['ZtTO8uUGy2Y', 'Introduction to Exponents'], ['IWzPle0KDPo', 'Square Roots and Cube Roots']],
+    'prealgebra/ratios-proportions': [['s0RBRkehzwo', 'Unit Rates, Ratios & Proportions - Word Problems'], ['JOZSFwuyqok', 'Ratio and Proportion Word Problems - Math']],
+    'prealgebra/variables-expressions': [['-VCUcRtQjx8', 'How To Evaluate Algebraic Expressions'], ['BSCSNAF_aQg', 'Combining Like Terms Using The Distributive Property - Algebra']],
+    'prealgebra/simple-equations': [['kWOTmyoaWJg', 'Algebra Basics - Solving Basic Equations - Quick Review!'], ['Z-ZkmpQBIFo', 'Algebra - How To Solve Equations Quickly!']],
+    'prealgebra/scientific-notation': [['_BtzXojuM1o', 'Scientific Notation - Basic Introduction']],
+    'algebra1/linear-equations': [['GYNK6NDNEFk', 'How To Solve Linear Equations With Fractions'], ['RpcS-OdSut8', 'GED Math - Solving Linear Equations with Variables on Both Sides']],
+    'algebra1/inequalities': [['tm49BYGw_Sg', 'Solving Inequalities: Interval Notation, Number Line, Absolute Value, Fractions & Variables'], ['ZJvOGkykJ44', 'Absolute Value Inequalities - How To Solve It']],
+    'algebra1/graphing-lines': [['y8rNfztyoyU', 'How To Graph Linear Equations In Slope Intercept Form and Standard Form'], ['qXX47hS2KLw', 'Slope Intercept Form Y=mx+b | Algebra']],
+    'algebra1/systems': [['oKqtgz2eo-Y', 'Solving Systems of Equations By Elimination & Substitution With 2 Variables'], ['Pd4hwS8qHms', 'Solving Systems of Equations By Graphing']],
+    'algebra1/exponents-polynomials': [['kAOuvdxv7Wg', 'Exponent Rules - Formulas and Equations'], ['nyk3UGwCAms', 'Foil Method Algebra, Binomials, Trinomials, Polynomials']],
+    'algebra1/factoring': [['9MUDAr1PnlE', 'Factoring Trinomials & Polynomials, Basic Introduction - Algebra'], ['-4jANGlJRSY', 'Factoring Trinomials The Easy Fast Way']],
+    'algebra1/quadratics': [['WOb25i8FBBw', 'How To Solve Quadratic Equations By Completing The Square'], ['ApzMwQ2yfUE', 'How To Prove The Quadratic Formula By Completing The Square']],
+    'geometry/angles-lines': [['e4o7X6LyX-I', 'Parallel and Perpendicular Lines, Transversals, Alternate Interior Angles'], ['oE98p-0Vw0U', 'Corresponding Angles and Same Side Interior Angles - Geometry']],
+    'geometry/triangles': [['d8EA5TxGzcY', 'Pythagorean Theorem'], ['YiFwvAFk-xs', 'Similar Triangles']],
+    'geometry/area-perimeter': [['gtMKsFXjLHw', 'Area and Perimeter'], ['_e7j6rE7_Pg', 'Area and Perimeter of Irregular Shapes - Tons of Examples!']],
+    'geometry/circles': [['D4nGkWOPb6M', 'Circles - Area, Circumference, Radius & Diameter Explained!'], ['Fzaof9cX-PM', 'Circles In Geometry, Basic Introduction - Circumference, Area, Arc Length, Inscribed Angles']],
+    'geometry/volume': [['aEpkAtf2L54', 'Volume of a Cylinder and Surface Area of a Cylinder'], ['EbiwNnyDUoM', 'Volume and Surface Area of a Sphere'], ['JN3LhO0YXw8', 'Volume and Surface Area of a Cone & Lateral Area Formula']],
+    'geometry/coordinate-geometry': [['YDvUy5VYm9E', 'Distance Formula'], ['pzDfd8NXRXk', 'Midpoint Formula']],
+    'algebra2/functions': [['Tmdrjs9xufc', 'Transformations of Functions | Precalculus'], ['GEgFmxxOJno', 'Composite Functions and Inverse Functions | Precalculus']],
+    'algebra2/complex-numbers': [['vRJqPo_zcnQ', 'Imaginary Numbers - Basic Introduction'], ['OQz1ydBcQSA', 'Complex Numbers - Basic Operations']],
+    'algebra2/polynomials': [['Iaq7z7reznM', 'Finding All Zeros of a Polynomial Function Using The Rational Zero Theorem'], ['FxHWoUOq2iQ', 'Synthetic Division of Polynomials']],
+    'algebra2/rational-functions': [['XE-Z2-F3oWw', 'Graphing Rational Functions With Vertical, Horizontal & Slant Asymptotes, Holes'], ['kvhpu1TkSjI', 'Horizontal Asymptotes and Slant Asymptotes of Rational Functions']],
+    'algebra2/exponentials-logs': [['9tutJ5xrRwg', 'Solving Exponential Equations'], ['fnhFneOz6n8', 'Solving Logarithmic Equations']],
+    'algebra2/sequences-series': [['XZJdyPkCxuE', 'Arithmetic Sequences and Arithmetic Series - Basic Introduction'], ['zRKZ0-kOUZM', 'Geometric Series and Geometric Sequences - Basic Introduction']],
+    'trigonometry/angles-radians': [['JmLN3QxshlE', 'Radians and Degrees'], ['RkMhGwp8pv4', 'Coterminal Angles In Radians & Degrees - Basic Introduction']],
+    'trigonometry/right-triangles': [['PUB0TaZ7bhA', 'Trigonometry For Beginners!'], ['i3bjEOA5_zc', 'Trigonometry - How To Solve Right Triangles']],
+    'trigonometry/unit-circle': [['57VrEiEPD1I', 'The Unit Circle, Basic Introduction, Trigonometry'], ['gdJq1QunN-o', 'How To Remember The Unit Circle Fast!']],
+    'trigonometry/graphs': [['Vw-RwPBWS8g', 'Graphing Sine and Cosine Trig Functions With Transformations, Phase Shifts, Period'], ['bm8oYKKlCXI', 'How To Graph Trigonometric Functions | Trigonometry']],
+    'trigonometry/identities': [['m1OitPmkydY', 'Trig Identities'], ['VMAMARmmDac', 'Solving Trigonometric Equations Using Identities, Multiple Angles, By Factoring']],
+    'trigonometry/laws': [['8qezAG2r0sk', 'Law of Sines - Basic Introduction'], ['9CGY0s-uCUE', 'Law of Cosines, Finding Angles & Sides, SSS & SAS Triangles']],
+    'precalculus/conics': [['Q8BbZxkZSSA', 'Conic Sections - Circles, Semicircles, Ellipses, Hyperbolas, and Parabolas'], ['PLrgwD9TleU', 'Conic Sections - How To Graph & Write In Standard Form']],
+    'precalculus/vectors': [['iXdMpXMuEGI', 'Vectors - Precalculus'], ['VzX8KJKFhlM', 'Dot Product of Two Vectors']],
+    'precalculus/polar-parametric': [['aSdaT62ndYE', 'Polar Coordinates Basic Introduction, Conversion to Rectangular, How to Plot Points'], ['97pe-QlSGqA', 'Parametric Equations Introduction, Eliminating The Parameter t, Graphing Plane Curves']],
+    'precalculus/matrices': [['2spTnAiQg4M', 'How To Multiply Matrices - Quick & Easy!'], ['3ROzG6n4yMc', 'Determinant of 3x3 Matrices, 2x2 Matrix'], ['aiBgjz5xbyg', 'Inverse of a 2x2 Matrix']],
+    'precalculus/limits-preview': [['zLozwNf5r-8', 'Introduction to Limits'], ['7Q2HwTHcxA0', 'How To Evaluate Limits From a Graph']],
+    'calculus1/limits': [['YNstP0ESndU', 'Calculus 1 - Introduction to Limits'], ['9brk313DjV8', 'Limits and Continuity']],
+    'calculus1/derivative-definition': [['-aTLjoDT1GQ', 'Definition of the Derivative'], ['2IYyHMQUcyo', 'How to Find the Derivative of a Function Using Limits']],
+    'calculus1/derivative-rules': [['9Yz-RCdS2Tg', 'The Power Rule For Derivatives'], ['17X5g9QArTc', 'Product Rule For Derivatives'], ['8jVDEcQ0wXk', 'Quotient Rule For Derivatives']],
+    'calculus1/chain-rule': [['HaHsqDjWMLU', 'Chain Rule For Finding Derivatives'], ['xbviQHhU1rA', 'Implicit Differentiation'], ['I9mVUo-bhM8', 'Introduction to Related Rates']],
+    'calculus1/applications': [['G5wlKltW7pM', 'First Derivative Test'], ['lx8RcYcYVuU', 'Optimization Problems - Calculus'], ['Gh48aOvWcxw', 'L’Hopital’s rule']],
+    'calculus1/integrals': [['YTKQswb60Pw', 'Riemann Sums - Left Endpoints and Right Endpoints'], ['Gc3QvUB0PkI', 'Definite Integral']],
+    'calculus1/ftc': [['aeB5BWY0RlE', 'Fundamental Theorem of Calculus Part 1'], ['ns8N1UuXl4w', 'Fundamental Theorem of Calculus Part 2']],
+    'calculus2/substitution-parts': [['sdYdnpYn-1o', 'How To Integrate Using U-Substitution'], ['sWSLLO3DS1I', 'Integration By Parts']],
+    'calculus2/trig-partial': [['3pXALn2ovIE', 'Trigonometric Integrals'], ['ocgjfF2AboA', 'Trigonometric Substitution'], ['6rXByMcuAyI', 'Integration By Partial Fractions']],
+    'calculus2/applications': [['kgg5Rspf1Js', 'Area Between Two Curves'], ['SAHSVg7Jw_A', 'Disk & Washer Method - Calculus'], ['D5sT1br9soI', 'Shell Method - Volume of Revolution']],
+    'calculus2/improper': [['ND9cEdfCFr0', 'Improper Integrals - Convergence and Divergence - Calculus 2']],
+    'calculus2/series': [['zg9N2gAf6a4', 'Convergence and Divergence - Introduction to Series'], ['0YeON4p0ogw', 'Calculus 2 - Geometric Series, P-Series, Ratio Test, Root Test, Alternating Series, Integral Test']],
+    'calculus2/taylor': [['LDBnS4c7YbA', 'Taylor Series and Maclaurin Series - Calculus 2'], ['EGni2-m5yxM', 'Power Series - Finding The Radius & Interval of Convergence']],
+    'calculus3/vectors-3d': [['pWbOisq1MJU', 'Cross Product of Two Vectors Explained!'], ['rL9UXzZYYo4', 'How To Find The Equation of a Plane Given Three Points']],
+    'calculus3/partial-derivatives': [['JAf_aSIJryg', 'Partial Derivatives - Multivariable Calculus'], ['XipB_uEexF0', 'Chain Rule With Partial Derivatives - Multivariable Calculus']],
+    'calculus3/gradient': [['CnVes9TdnPo', 'How To Find The Directional Derivative and The Gradient Vector']],
+    'calculus3/optimization': [['UID893EosM8', 'Local Extrema, Critical Points, & Saddle Points of Multivariable Functions'], ['5-CUqogfPLY', 'Lagrange Multipliers']],
+    'calculus3/multiple-integrals': [['BJ_0FURo9RE', 'Double Integrals'], ['7iy83x8bv6o', 'Triple Integrals - Calculus 3']],
+    'linear-algebra/row-reduction': [['eDb6iugi6Uk', 'Gaussian Elimination & Row Echelon Form'], ['eYSASx8_nyg', 'Gauss Jordan Elimination & Reduced Row Echelon Form']],
+    'linear-algebra/matrix-algebra': [['2spTnAiQg4M', 'How To Multiply Matrices - Quick & Easy!'], ['aiBgjz5xbyg', 'Inverse of a 2x2 Matrix']],
+    'linear-algebra/determinants': [['eYjSu_xXUUQ', 'How To Find The Determinant of a 3x3 Matrix'], ['Ot87qLTODdQ', 'Cramer’s Rule - 3x3 Linear System']],
+    'statistics/descriptive': [['A1mQ9kD-i9I', 'Mean, Median, Mode, and Range - How To Find It!'], ['IaTFpp-uzp0', 'How To Calculate The Standard Deviation']],
+    'statistics/probability': [['94AmzeR9n2w', 'Multiplication & Addition Rule - Probability - Mutually Exclusive & Independent Events'], ['OByl4RJxnKA', 'Bayes’ Theorem of Probability With Tree Diagrams & Venn Diagrams']],
+    'statistics/counting': [['XJnIdRXUi7A', 'Permutations and Combinations Tutorial'], ['3lmEqp8VhAU', 'The Fundamental Counting Principle']],
+    'statistics/distributions': [['3PWKQiLK41M', 'Finding The Probability of a Binomial Distribution Plus Mean & Standard Deviation'], ['CjF_yQ2N638', 'Standard Normal Distribution Tables, Z Scores, Probability & Empirical Rule']],
+    'statistics/inference': [['DT-fPG0Hff8', 'How To Find The Z Score, Confidence Interval, and Margin of Error for a Population Mean'], ['wiYJWyfdGg4', 'Hypothesis Testing - Null and Alternative Hypotheses'], ['8Aw45HN5lnA', 'P-Value Method For Hypothesis Testing']],
+    'statistics/regression': [['P8hT5nDai6A', 'Linear Regression Using Least Squares Method - Line of Best Fit Equation'], ['11c9cs6WpJU', 'Correlation Coefficient']],
+    'differential-equations/introduction': [['Wr9VOum9Co0', 'Slope Fields | Calculus']],
+    'differential-equations/separable': [['C7nuJcJriWM', 'Separable First Order Differential Equations - Basic Introduction'], ['M9rcYTuFG4w', 'Exponential Growth and Decay Calculus, Relative Growth Rate, Differential Equations'], ['ejEXSjdMpck', 'Newton’s Law of Cooling Calculus, Example Problems']],
+    'differential-equations/first-order-linear': [['gd1FYn86P0c', 'First Order Linear Differential Equations']],
+    'differential-equations/second-order': [['uI2xt8nTOlQ', 'Second Order Linear Differential Equations']],
+    'differential-equations/nonhomogeneous': [['P3fc6v191mA', 'Method of Undetermined Coefficients - Nonhomogeneous 2nd Order Differential Equations'], ['Ik3YW1JGr_A', 'Variation of Parameters - Nonhomogeneous Second Order Differential Equations']],
+    'differential-equations/numerical': [['ukNbG7muKho', 'Euler’s Method Differential Equations, Examples, Numerical Methods']]
   };
 
   // The Organic Chemistry Tutor: search terms where the lesson title alone is not a good query
@@ -186,26 +268,31 @@
   };
 
   const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
-  const list = items => h('ul', null, items.map(a => h('li', null, a)));
+  // One preview card: thumbnail, who made it, and the title. Opens the video on YouTube in a new tab.
+  const card = (id, title, who) => h('a', { class: 'vcard', href: YT + 'watch?v=' + id, target: '_blank', rel: 'noopener', title: title },
+    h('span', { class: 'vthumb' }, h('img', { src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', alt: '', loading: 'lazy', width: '320', height: '180' }), h('span', { class: 'vplay', 'aria-hidden': 'true' }, '▶')),
+    h('span', { class: 'vwho' }, who), h('span', { class: 'vtitle' }, title));
 
-  // Returns the "Video lessons" block for a lesson.
+  // Returns the "Video lessons" block shown at the top of a lesson.
   M.videos = function (c, l) {
-    const key = c.id + '/' + l.id, kids = [];
+    const key = c.id + '/' + l.id, cards = [], more = [];
     if (leonard[key]) {
+      leonard[key].forEach(id => cards.push(card(id, PL[id], 'Professor Leonard')));
       const pl = leonardList[c.id];
-      kids.push(h('p', null, h('b', null, 'Professor Leonard'), ' covers this lesson in full classroom lectures:'),
-        list(leonard[key].map(id => ext(YT + 'watch?v=' + id, PL[id]))),
-        h('p', { class: 'hint' }, 'Whole course: ', ext(YT + 'playlist?list=' + pl[0], 'Professor Leonard, ' + pl[1])));
+      more.push(ext(YT + 'playlist?list=' + pl[0], 'Professor Leonard: ' + pl[1]));
     }
     if (c.id === 'linear-algebra' && blue[l.id]) {
-      kids.push(h('p', null, h('b', null, '3Blue1Brown'), ' shows the geometry behind this lesson in the series ', h('i', null, 'Essence of linear algebra'), ':'),
-        list(blue[l.id].map(s => ext(B3 + s, B[s]))),
-        h('p', { class: 'hint' }, 'Whole series: ', ext(YT + 'playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab', '3Blue1Brown, Essence of linear algebra')));
+      blue[l.id].forEach(s => cards.push(card(B[s][0], B[s][1], '3Blue1Brown')));
+      more.push(ext(YT + 'playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab', '3Blue1Brown: Essence of linear algebra'));
     }
+    // phase-plane behavior is decided by eigenvalues, so the systems lesson borrows that chapter
+    if (key === 'differential-equations/systems') cards.push(card(B.eigenvalues[0], B.eigenvalues[1], '3Blue1Brown'));
+    (oct[key] || []).forEach(v => cards.push(card(v[0], v[1], 'The Organic Chemistry Tutor')));
     const q = octQuery[key] || l.title;
-    kids.push(h('p', null, h('b', null, kids.length ? 'Another explanation' : 'The Organic Chemistry Tutor'),
-      kids.length ? ' with more worked examples: ' : ' has worked examples on this topic: ',
-      ext(YT + '@TheOrganicChemistryTutor/search?query=' + encodeURIComponent(q), (kids.length ? 'The Organic Chemistry Tutor: ' : 'videos on ') + q)));
-    return h('div', { class: 'videos' }, h('h2', null, 'Video lessons'), h('div', { class: 'box' }, kids));
+    more.push(ext(YT + '@TheOrganicChemistryTutor/search?query=' + encodeURIComponent(q), 'The Organic Chemistry Tutor: search “' + q + '”'));
+    const kids = [h('div', { class: 'vhead' }, h('b', null, 'Video lessons'), h('span', { class: 'hint' }, cards.length > 2 ? 'Scroll sideways for more. Videos open on YouTube.' : 'Videos open on YouTube.'))];
+    if (cards.length) kids.push(h('div', { class: 'vrow' }, cards));
+    kids.push(h('p', { class: 'vmore' }, 'More: ', more.map((a, i) => [i ? ' · ' : '', a])));
+    return h('div', { class: 'videos' }, kids);
   };
 })();

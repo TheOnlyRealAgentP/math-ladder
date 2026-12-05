@@ -84,9 +84,19 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); border-color:
 .lesson li { margin: .25rem 0; }
 .box { border-left: 4px solid var(--accent); background: var(--panel); border-radius: 0 10px 10px 0; padding: .7rem 1rem; margin: 1rem 0; box-shadow: var(--shadow); }
 .box.ex { border-color: var(--c3); }
-.videos .box p { margin: .3rem 0; }
-.videos .box ul { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
-.videos .box li { margin: .2rem 0; }
+.videos { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: .8rem 1rem; margin: .8rem 0 1.4rem; box-shadow: var(--shadow); }
+.vhead { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.vrow { display: flex; gap: .8rem; overflow-x: auto; padding-bottom: .5rem; scroll-snap-type: x proximity; }
+.vcard { flex: 0 0 220px; display: flex; flex-direction: column; gap: .25rem; color: var(--text); scroll-snap-align: start; }
+.vcard:hover { text-decoration: none; }
+.vcard:hover .vtitle { text-decoration: underline; }
+.vthumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--panel2); border: 1px solid var(--border); }
+.vthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 30px; border-radius: 8px; background: rgba(0, 0, 0, .65); color: #fff; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+.vcard:hover .vplay, .vcard:focus-visible .vplay { background: #d00; }
+.vwho { font-size: .75rem; font-weight: 600; color: var(--accent); }
+.vtitle { font-size: .86rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vmore { font-size: .85rem; margin: .3rem 0 0; }
 .box.warn { border-color: var(--c4); }
 .box > b:first-child, .box > strong:first-child { display: block; margin-bottom: .2rem; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }

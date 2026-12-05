@@ -124,7 +124,7 @@
   // =================== ARITHMETIC ===================
   G('arith.add', 'Addition', () => { const a = R(12, 999), b = R(12, 999); return { q: T(a + ' + ' + b + ' = \\,?'), a: a + b }; });
   G('arith.sub', 'Subtraction', () => { const a = R(100, 999), b = R(12, a); return { q: T(a + ' - ' + b + ' = \\,?'), a: a - b }; });
-  G('arith.mul', 'Multiplication', () => { const a = R(2, 12), b = R(3, 99); return { q: T(a + ' \\times ' + b + ' = \\,?'), a: a * b, sol: 'Split it up: ' + T(a + '\\times' + (b - b % 10) + ' + ' + a + '\\times' + (b % 10) + ' = ' + a * (b - b % 10) + ' + ' + a * (b % 10)) }; });
+  G('arith.mul', 'Multiplication', () => { const a = R(2, 12), b = R(3, 99); return { q: T(a + ' \\times ' + b + ' = \\,?'), a: a * b, sol: b < 10 || b % 10 === 0 ? '' : 'Split it up: ' + T(a + '\\times' + (b - b % 10) + ' + ' + a + '\\times' + (b % 10) + ' = ' + a * (b - b % 10) + ' + ' + a * (b % 10)) }; });
   G('arith.div', 'Division', () => { const b = R(2, 12), k = R(3, 40); return { q: T(b * k + ' \\div ' + b + ' = \\,?'), a: k, sol: 'Check: ' + T(b + '\\times' + k + '=' + b * k) }; });
   G('arith.pemdas', 'Order of operations', () => {
     const a = R(2, 9), b = R(2, 9), c = R(2, 6), d = R(2, 5), k = R(2, 6);
@@ -162,21 +162,21 @@
     const a = nz(-12, 12), b = nz(-12, 12), op = pick(['+', '-', '\\times']);
     return { q: T(pa(a) + ' ' + op + ' ' + pa(b) + ' = \\,?'), a: op === '+' ? a + b : op === '-' ? a - b : a * b, sol: op === '-' ? 'Subtracting is adding the opposite: ' + T(a + ' + ' + pa(-b)) : op === '+' ? '' : 'Same signs give a positive product, different signs a negative one.' };
   });
-  G('prealg.exp', 'Exponents', () => { const a = nz(-5, 6), n = R(2, 4); return { q: 'Evaluate ' + T(pa(a) + '^{' + n + '}'), a: Math.pow(a, n), sol: 'Multiply ' + a + ' by itself ' + n + ' times.' }; });
+  G('prealg.exp', 'Exponents', () => { const a = nz(-5, 6), n = R(2, 4); return { q: 'Evaluate ' + T(pa(a) + '^{' + n + '}'), a: Math.pow(a, n), sol: 'Use ' + pa(a) + ' as a factor ' + n + ' times.' }; });
   G('prealg.root', 'Square and cube roots', () => { const cube = Math.random() < .3, a = cube ? R(2, 6) : R(2, 15); return { q: 'Evaluate ' + T(cube ? '\\sqrt[3]{' + a ** 3 + '}' : '\\sqrt{' + a * a + '}'), a }; });
   G('prealg.prop', 'Proportions', () => { const a = R(2, 9), b = R(2, 9), k = R(2, 8); return { q: 'Solve for ' + T('x') + ': ' + T('\\dfrac{' + a + '}{' + b + '} = \\dfrac{x}{' + b * k + '}'), a: a * k, sol: 'Cross-multiply: ' + T(b + 'x = ' + a + '\\cdot' + b * k) }; });
-  G('prealg.eval', 'Evaluating expressions', () => { const cs = [nz(-4, 4), nz(-6, 6), R(-9, 9)], x = nz(-4, 4); return { q: 'Evaluate ' + T(poly(cs)) + ' when ' + T('x = ' + x) + '.', a: polyV(cs, x), sol: T(cs[0] + '(' + x + ')^2 ' + sg(cs[1]) + '(' + x + ') ' + sg(cs[2])) }; });
+  G('prealg.eval', 'Evaluating expressions', () => { const cs = [nz(-4, 4), nz(-6, 6), R(-9, 9)], x = nz(-4, 4); return { q: 'Evaluate ' + T(poly(cs)) + ' when ' + T('x = ' + x) + '.', a: polyV(cs, x), sol: T(cs[0] + '(' + x + ')^2 ' + sg(cs[1]) + '(' + x + ')' + (cs[2] ? ' ' + sg(cs[2]) : '')) }; });
   G('prealg.onestep', 'One-step equations', () => {
-    const x = nz(-12, 12), a = nz(-9, 9);
-    return pick([{ q: 'Solve: ' + T('x ' + sg(a) + ' = ' + (x + a)), a: x }, { q: 'Solve: ' + T(co(a) + 'x = ' + a * x), a: x }, { q: 'Solve: ' + T('\\dfrac{x}{' + a + '} = ' + x), a: x * a }]);
+    const x = nz(-12, 12), a = nz(-9, 9), m = Math.abs(a) === 1 ? 2 * a : a;
+    return pick([{ q: 'Solve: ' + T('x ' + sg(a) + ' = ' + (x + a)), a: x }, { q: 'Solve: ' + T(m + 'x = ' + m * x), a: x, sol: 'Divide both sides by ' + m + '.' }, { q: 'Solve: ' + T('\\dfrac{x}{' + m + '} = ' + x), a: x * m, sol: 'Multiply both sides by ' + m + '.' }]);
   });
-  G('prealg.twostep', 'Two-step equations', () => { const x = nz(-9, 9), a = nz(-8, 8), b = nz(-12, 12); return { q: 'Solve: ' + T(poly([a, b]) + ' = ' + (a * x + b)), a: x, sol: T(co(a) + 'x = ' + a * x) + ', then divide by ' + a + '.' }; });
+  G('prealg.twostep', 'Two-step equations', () => { const x = nz(-9, 9), a0 = nz(-8, 8), a = Math.abs(a0) === 1 ? 2 * a0 : a0, b = nz(-12, 12); return { q: 'Solve: ' + T(poly([a, b]) + ' = ' + (a * x + b)), a: x, sol: T(co(a) + 'x = ' + a * x) + ', then divide by ' + a + '.' }; });
   G('prealg.sci', 'Scientific notation', () => {
     const m = R(11, 99) / 10, e = nz(-6, 8);
     return pick([{ q: 'Write ' + T(m + ' \\times 10^{' + e + '}') + ' as an ordinary number.', a: m * Math.pow(10, e), tol: Math.abs(m * Math.pow(10, e)) * 1e-9, show: (m * Math.pow(10, e)).toLocaleString('en-US', { maximumFractionDigits: 10 }) },
       { q: T((m * Math.pow(10, e)).toLocaleString('en-US', { maximumFractionDigits: 10, useGrouping: false }) + ' = ' + m + ' \\times 10^{n}') + '. What is ' + T('n') + '?', a: e }]);
   });
-  G('prealg.pctchange', 'Percent change', () => { const a = R(2, 20) * 10, p = pick([-50, -25, -20, -10, 10, 20, 25, 50, 100]); return { q: 'A value changes from ' + a + ' to ' + a * (1 + p / 100) + '. What is the percent change? (Use a negative number for a decrease.)', a: p, sol: T('\\dfrac{\\text{new}-\\text{old}}{\\text{old}}\\times 100') }; });
+  G('prealg.pctchange', 'Percent change', () => { const a = R(2, 20) * 10, p = pick([-50, -25, -20, -10, 10, 20, 25, 50, 100]); return { q: 'A value changes from ' + a + ' to ' + (a + a * p / 100) + '. What is the percent change? (Use a negative number for a decrease.)', a: p, sol: T('\\dfrac{\\text{new}-\\text{old}}{\\text{old}}\\times 100') }; });
   G('prealg.ratio', 'Unit rates', () => { const r = R(2, 15), n = R(2, 9), m = R(2, 12); return { q: 'A car uses ' + n + ' gallons to go ' + r * n * 2 + ' miles. At the same rate, how many miles on ' + m + ' gallons?', a: r * 2 * m, sol: 'Unit rate: ' + r * 2 + ' miles per gallon.' }; });
 
   // =================== ALGEBRA I ===================
@@ -207,7 +207,7 @@
   });
   G('alg1.quad', 'Solving quadratics', () => {
     const r = R(-8, 8); let s; do { s = R(-8, 8); } while (s === r); const a = pick([1, 1, 1, 2, -1, 3]);
-    return { type: 'set', q: 'Find both solutions: ' + T(poly([a, -a * (r + s), a * r * s]) + ' = 0'), a: [r, s], sol: 'Factor' + (a !== 1 ? ' out ' + a + ', then factor' : '') + ': ' + T((a !== 1 ? a : '') + '(x ' + sg(-r) + ')(x ' + sg(-s) + ') = 0') + ', or use the quadratic formula.' };
+    return { type: 'set', q: 'Find both solutions: ' + T(poly([a, -a * (r + s), a * r * s]) + ' = 0'), a: [r, s], sol: 'Factor' + (a !== 1 ? ' out ' + a + ', then factor' : '') + ': ' + T(co(a) + [r, s].map(v => v ? '(x ' + sg(-v) + ')' : 'x').sort().reverse().join('') + ' = 0') + ', or use the quadratic formula.' };
   });
   G('alg1.disc', 'The discriminant', () => {
     const a = nz(-4, 4), b = R(-8, 8), c = R(-6, 6), D = b * b - 4 * a * c;
@@ -245,15 +245,15 @@
   // =================== ALGEBRA II ===================
   G('alg2.feval', 'Function notation', () => { const cs = [nz(-3, 3), R(-5, 5), R(-6, 6)], x = nz(-4, 4); return { q: 'If ' + T('f(x) = ' + poly(cs)) + ', find ' + T('f(' + x + ')') + '.', a: polyV(cs, x) }; });
   G('alg2.complex', 'Complex numbers', () => {
-    const a = nz(-5, 5), b = nz(-5, 5), c = nz(-5, 5), d = nz(-5, 5), z = (x, y) => '(' + x + ' ' + sg(y) + 'i)';
-    return { type: 'complex', q: 'Multiply: ' + T(z(a, b) + z(c, d)), a: { re: a * c - b * d, im: a * d + b * c }, show: T((a * c - b * d) + ' ' + sg(a * d + b * c) + 'i'), sol: 'FOIL and use ' + T('i^2 = -1') + '.' };
+    const a = nz(-5, 5), b = nz(-5, 5), c = nz(-5, 5), d = nz(-5, 5), z = (x, y) => '(' + x + ' ' + sgc(y) + 'i)';
+    return { type: 'complex', q: 'Multiply: ' + T(z(a, b) + z(c, d)), a: { re: a * c - b * d, im: a * d + b * c }, show: T((a * c - b * d) + (a * d + b * c ? ' ' + sgc(a * d + b * c) + 'i' : '')), sol: 'FOIL and use ' + T('i^2 = -1') + '.' };
   });
   G('alg2.log', 'Logarithms', () => {
     const b = pick([2, 3, 4, 5, 10]), k = R(1, b > 4 ? 3 : 5);
     return pick([{ q: 'Evaluate ' + T('\\log_{' + b + '} ' + Math.pow(b, k)), a: k, sol: T(b + '^{' + k + '} = ' + Math.pow(b, k)) }, { q: 'Evaluate ' + T('\\log_{' + b + '} \\dfrac{1}{' + Math.pow(b, k) + '}'), a: -k, sol: T(b + '^{-' + k + '} = \\frac{1}{' + Math.pow(b, k) + '}') },
       { q: 'Solve: ' + T('\\log_{' + b + '} x = ' + k), a: Math.pow(b, k), sol: 'Rewrite as an exponential: ' + T('x = ' + b + '^{' + k + '}') }]);
   });
-  G('alg2.expeq', 'Exponential equations', () => { const b = pick([2, 3, 5]), x = R(-3, 5), c = nz(-4, 4), k = pick([1, 2, 3]); return { q: 'Solve: ' + T(b + '^{' + poly([k, c]) + '} = ' + (k * x + c < 0 ? '\\dfrac{1}{' + Math.pow(b, -(k * x + c)) + '}' : Math.pow(b, k * x + c))), a: x, sol: 'Write the right side as a power of ' + b + ', then set the exponents equal.' }; });
+  G('alg2.expeq', 'Exponential equations', () => { const b = pick([2, 3, 5]), c = nz(-4, 4), k = pick([1, 2, 3]); let x; do { x = R(-3, 5); } while (Math.abs(k * x + c) > (b === 2 ? 10 : b === 3 ? 6 : 4)); return { q: 'Solve: ' + T(b + '^{' + poly([k, c]) + '} = ' + (k * x + c < 0 ? '\\dfrac{1}{' + Math.pow(b, -(k * x + c)) + '}' : Math.pow(b, k * x + c))), a: x, sol: 'Write the right side as a power of ' + b + ', then set the exponents equal.' }; });
   G('alg2.arith', 'Arithmetic sequences', () => { const a = R(-10, 10), d = nz(-6, 6), n = R(8, 30); return { q: 'An arithmetic sequence starts ' + [0, 1, 2, 3].map(i => a + i * d).join(', ') + ', … Find term number ' + n + '.', a: a + (n - 1) * d, sol: T('a_n = a_1 + (n-1)d = ' + a + ' + ' + (n - 1) + '(' + d + ')') }; });
   G('alg2.geosum', 'Geometric series', () => { const a = R(1, 5), r = pick([2, 3, -2]), n = R(4, 7); return { q: 'Find the sum of the first ' + n + ' terms: ' + [0, 1, 2].map(i => pa(a * r ** i)).join(' + ') + ' + …', a: a * (1 - r ** n) / (1 - r), sol: T('S_n = a\\dfrac{1-r^n}{1-r}') + ' with ' + T('a=' + a + ', r=' + r) }; });
   G('alg2.remainder', 'Remainder theorem', () => { const cs = [1, R(-4, 4), R(-5, 5), R(-6, 6)], c = nz(-3, 3); return { q: 'Find the remainder when ' + T(poly(cs)) + ' is divided by ' + T('x ' + sg(-c)) + '.', a: polyV(cs, c), sol: 'Remainder theorem: the remainder is ' + T('f(' + c + ')') + '.' }; });
@@ -287,7 +287,7 @@
   G('trig.angle', 'Finding angles', () => { const o = R(2, 12), a = R(2, 12); return { q: 'In a right triangle the side opposite angle ' + T('\\theta') + ' is ' + o + ' and the adjacent side is ' + a + '. Find ' + T('\\theta') + ' in degrees, to 1 decimal place.', a: Math.atan2(o, a) * 180 / Math.PI, tol: 0.06, sol: T('\\theta = \\tan^{-1}(' + o + '/' + a + ')') }; });
   G('trig.lawcos', 'Law of cosines', () => { const a = R(4, 15), b = R(4, 15), Cg = pick([40, 50, 60, 75, 100, 120, 135]); return { q: 'A triangle has sides ' + a + ' and ' + b + ' with an included angle of ' + Cg + '°. Find the third side.' + round2, a: Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(Cg * Math.PI / 180)), tol: 0.006, sol: T('c^2 = a^2 + b^2 - 2ab\\cos C') }; });
   G('trig.lawsin', 'Law of sines', () => { const A = R(25, 80), B = R(25, 150 - A), a = R(5, 20); return { q: 'In a triangle, ' + T('A = ' + A + '^\\circ') + ', ' + T('B = ' + B + '^\\circ') + ' and side ' + T('a = ' + a) + '. Find side ' + T('b') + '.' + round2, a: a * Math.sin(B * Math.PI / 180) / Math.sin(A * Math.PI / 180), tol: 0.006, sol: T('\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B}') }; });
-  G('trig.period', 'Period and amplitude', () => { const A = nz(-6, 6), B = R(2, 8); return pick([{ q: 'What is the period of ' + T('y = ' + A + '\\sin(' + B + 'x)') + '?', a: 2 * Math.PI / B, show: T('\\frac{2\\pi}{' + B + '}'), hint: 'Use pi, e.g. 2pi/3.' }, { q: 'What is the amplitude of ' + T('y = ' + A + '\\cos(' + B + 'x)') + '?', a: Math.abs(A) }]); });
+  G('trig.period', 'Period and amplitude', () => { const A = nz(-6, 6), B = R(2, 8); return pick([{ q: 'What is the period of ' + T('y = ' + co(A) + '\\sin(' + B + 'x)') + '?', a: 2 * Math.PI / B, show: T('\\frac{2\\pi}{' + B + '}'), hint: 'Use pi, e.g. 2pi/3.' }, { q: 'What is the amplitude of ' + T('y = ' + co(A) + '\\cos(' + B + 'x)') + '?', a: Math.abs(A) }]); });
   G('trig.pyth', 'Pythagorean identity', () => { const [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), q2 = Math.random() < .5; return { q: 'If ' + T('\\sin\\theta = \\dfrac{' + a + '}{' + c + '}') + ' and ' + T('\\theta') + ' is in quadrant ' + (q2 ? 'II' : 'I') + ', find ' + T('\\cos\\theta') + '.', a: (q2 ? -1 : 1) * b / c, sol: T('\\cos^2\\theta = 1 - \\sin^2\\theta') + (q2 ? ', and cosine is negative in quadrant II.' : '') }; });
   G('trig.inverse', 'Inverse trig', () => { const [t, d] = pick([['\\sin^{-1}(1/2)', 30], ['\\cos^{-1}(1/2)', 60], ['\\tan^{-1}(1)', 45], ['\\sin^{-1}(-1)', -90], ['\\cos^{-1}(-1)', 180], ['\\cos^{-1}(0)', 90], ['\\tan^{-1}(\\sqrt3)', 60], ['\\sin^{-1}(\\sqrt2/2)', 45], ['\\cos^{-1}(-1/2)', 120], ['\\tan^{-1}(-1)', -45]]); return { q: 'Find ' + T(t) + ' in degrees.', a: d, sol: 'Ranges: arcsin and arctan give −90° to 90°, arccos gives 0° to 180°.' }; });
 
@@ -301,7 +301,7 @@
       { q: 'Find ' + T('\\displaystyle\\lim_{x\\to\\infty} \\dfrac{' + poly([b, 0, d]) + '}{' + poly([c, a, 0]) + '}'), a: b / c, sol: 'Equal degrees: the limit is the ratio of leading coefficients.' }]);
   });
   G('precalc.binom', 'Binomial theorem', () => { const n = R(4, 8), k = R(1, n - 1); return pick([{ q: 'Evaluate ' + T('\\dbinom{' + n + '}{' + k + '}'), a: C(n, k), sol: T('\\dfrac{' + n + '!}{' + k + '!\\,' + (n - k) + '!}') }, { q: 'Find the coefficient of ' + T('x^{' + k + '}') + ' in ' + T('(x + 2)^{' + n + '}'), a: C(n, k) * 2 ** (n - k), sol: T('\\binom{' + n + '}{' + k + '} 2^{' + (n - k) + '}') }]); });
-  G('precalc.circle', 'Circles', () => { const hh = nz(-6, 6), k = nz(-6, 6), r = R(2, 9); return { q: 'Find the radius of the circle ' + T('x^2 + y^2 ' + sg(-2 * hh) + 'x ' + sg(-2 * k) + 'y ' + sg(hh * hh + k * k - r * r) + ' = 0'), a: r, sol: 'Complete the square: ' + T('(x ' + sg(-hh) + ')^2 + (y ' + sg(-k) + ')^2 = ' + r * r) }; });
+  G('precalc.circle', 'Circles', () => { const hh = nz(-6, 6), k = nz(-6, 6), r = R(2, 9); return { q: 'Find the radius of the circle ' + T('x^2 + y^2 ' + sg(-2 * hh) + 'x ' + sg(-2 * k) + 'y' + (hh * hh + k * k - r * r ? ' ' + sg(hh * hh + k * k - r * r) : '') + ' = 0'), a: r, sol: 'Complete the square: ' + T('(x ' + sg(-hh) + ')^2 + (y ' + sg(-k) + ')^2 = ' + r * r) }; });
   G('precalc.matmul', 'Matrix multiplication', () => {
     const A = [0, 0, 0, 0].map(() => R(-5, 5)), B = [0, 0, 0, 0].map(() => R(-5, 5));
     const P = [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]], mt = m => '\\begin{bmatrix}' + m[0] + '&' + m[1] + '\\\\' + m[2] + '&' + m[3] + '\\end{bmatrix}';
@@ -382,7 +382,7 @@
     return { q: 'Find the determinant of ' + T('\\begin{bmatrix}' + m[0] + '&' + m[1] + '&' + m[2] + '\\\\' + m[3] + '&' + m[4] + '&' + m[5] + '\\\\' + m[6] + '&' + m[7] + '&' + m[8] + '\\end{bmatrix}'), a: m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]), sol: 'Expand along the first row (cofactor expansion).' };
   });
   G('linalg.matvec', 'Matrix times vector', () => { const m = [0, 0, 0, 0].map(() => R(-5, 5)), v = [R(-5, 5), R(-5, 5)]; return { q: 'Compute ' + T(m2(m) + '\\begin{bmatrix}' + v[0] + '\\\\' + v[1] + '\\end{bmatrix}') + '. Enter both entries.', a: [m[0] * v[0] + m[1] * v[1], m[2] * v[0] + m[3] * v[1]], sol: v[0] + ' times column 1 plus ' + v[1] + ' times column 2.' }; });
-  G('linalg.lincomb', 'Linear combinations', () => { const u = [R(-5, 5), R(-5, 5)], v = [R(-5, 5), R(-5, 5)], a = nz(-4, 4), b = nz(-4, 4); return { q: 'Let ' + T('\\mathbf{u} = \\langle ' + u + '\\rangle,\\; \\mathbf{v} = \\langle ' + v + '\\rangle') + '. Compute ' + T(a + '\\mathbf{u} ' + sg(b) + '\\mathbf{v}') + '.', a: [a * u[0] + b * v[0], a * u[1] + b * v[1]] }; });
+  G('linalg.lincomb', 'Linear combinations', () => { const u = [R(-5, 5), R(-5, 5)], v = [R(-5, 5), R(-5, 5)], a = nz(-4, 4), b = nz(-4, 4); return { q: 'Let ' + T('\\mathbf{u} = \\langle ' + u + '\\rangle,\\; \\mathbf{v} = \\langle ' + v + '\\rangle') + '. Compute ' + T(co(a) + '\\mathbf{u} ' + sgc(b) + '\\mathbf{v}') + '.', a: [a * u[0] + b * v[0], a * u[1] + b * v[1]] }; });
   G('linalg.inverse', 'Matrix inverses', () => {
     let m; do { m = [0, 0, 0, 0].map(() => R(-4, 4)); } while (Math.abs(m[0] * m[3] - m[1] * m[2]) !== 1); const D = m[0] * m[3] - m[1] * m[2];
     return { q: 'Find the inverse of ' + T(m2(m)) + '. Enter the four entries row by row.', a: [m[3] / D, -m[1] / D, -m[2] / D, m[0] / D], show: T(m2([m[3] / D, -m[1] / D, -m[2] / D, m[0] / D])), sol: T('\\dfrac{1}{ad-bc}\\begin{bmatrix}d&-b\\\\-c&a\\end{bmatrix}') + ' with ' + T('ad - bc = ' + D) };
@@ -430,9 +430,9 @@
   });
   G('de.sep', 'Separable equations', () => {
     const a = R(1, 5), c = R(1, 4);
-    return pick([{ q: 'Solve ' + T("y' = " + 2 * a + 'xy,\\; y(0) = ' + c) + '. Enter ' + T('y(x)') + '.', a: c + '*e^(' + a + '*x^2)', sol: 'Separate: ' + T('\\dfrac{dy}{y} = ' + 2 * a + 'x\\,dx \\Rightarrow \\ln|y| = ' + a + 'x^2 + C') },
+    return pick([{ q: 'Solve ' + T("y' = " + 2 * a + 'xy,\\; y(0) = ' + c) + '. Enter ' + T('y(x)') + '.', a: c + '*e^(' + a + '*x^2)', sol: 'Separate: ' + T('\\dfrac{dy}{y} = ' + 2 * a + 'x\\,dx \\Rightarrow \\ln|y| = ' + co(a) + 'x^2 + C') },
       { q: 'Solve ' + T("y' = \\dfrac{x}{y},\\; y(0) = " + c) + ' for ' + T('y > 0') + '. Enter ' + T('y(x)') + '.', a: 'sqrt(x^2 + ' + c * c + ')', sol: 'Separate: ' + T('y\\,dy = x\\,dx \\Rightarrow y^2 = x^2 + C') },
-      { q: 'Solve ' + T("y' = " + a + 'y^2,\\; y(0) = 1') + '. Enter ' + T('y(x)') + '.', a: '1/(1 - ' + a + '*x)', range: [0.01, 0.9 / a], sol: 'Separate: ' + T('y^{-2}dy = ' + a + '\\,dx \\Rightarrow -\\dfrac1y = ' + a + 'x + C') }]);
+      { q: 'Solve ' + T("y' = " + co(a) + 'y^2,\\; y(0) = 1') + '. Enter ' + T('y(x)') + '.', a: '1/(1 - ' + a + '*x)', range: [0.01, 0.9 / a], sol: 'Separate: ' + T('y^{-2}dy = ' + co(a) + '\\,dx \\Rightarrow -\\dfrac1y = ' + co(a) + 'x + C') }]);
   });
   G('de.intfactor', 'Integrating factors', () => {
     const a = R(2, 6);
@@ -461,5 +461,5 @@
     const [f, F] = pick([['t^{' + n + '}', fact(n) + '/s^' + (n + 1)], ['e^{' + a + 't}', '1/(s - ' + a + ')'], ['\\sin(' + a + 't)', a + '/(s^2 + ' + a * a + ')'], ['\\cos(' + a + 't)', 's/(s^2 + ' + a * a + ')'], ['e^{-' + a + 't}', '1/(s + ' + a + ')'], [String(a + 1), (a + 1) + '/s']]);
     return { q: 'Find the Laplace transform ' + T('\\mathcal{L}\\{' + f + '\\}') + ' as a function of ' + T('s') + '.', a: F, vars: ['s'], range: [4, 7], hint: 'Enter a function of s, e.g. 2/(s^2 + 4).', sol: 'Use the transform table.' };
   });
-  G('de.equil', 'Equilibrium solutions', () => { const a = R(-5, 5); let b; do { b = R(-5, 5); } while (b === a); return { type: 'set', q: 'Find the equilibrium solutions of ' + T("y' = (y " + sg(-a) + ')(y ' + sg(-b) + ')') + '.', a: [a, b], sol: "Equilibria are the constant solutions, where \\(y' = 0\\)." }; });
+  G('de.equil', 'Equilibrium solutions', () => { const a = R(-5, 5); let b; do { b = R(-5, 5); } while (b === a); return { type: 'set', q: 'Find the equilibrium solutions of ' + T("y' = " + [a, b].map(v => v ? '(y ' + sg(-v) + ')' : 'y').join('')) + '.', a: [a, b], sol: "Equilibria are the constant solutions, where \\(y' = 0\\)." }; });
 })();

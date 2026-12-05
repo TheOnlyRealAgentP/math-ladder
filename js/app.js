@@ -87,7 +87,7 @@
     label();
     page('',
       h('div', { class: 'crumbs' }, h('a', { href: '#/' }, 'Learn'), ' / ', h('a', { href: '#/course/' + c.id }, c.title), ' / Lesson ' + (c.lessons.indexOf(l) + 1) + ' of ' + c.lessons.length),
-      h('h1', null, l.title), body, M.videos(c, l),
+      h('h1', null, l.title), M.videos(c, l), body,
       l.practice && l.practice.length ? h('h2', null, 'Practice') : null,
       l.practice && l.practice.length ? h('div', { 'data-practice': l.practice.join(','), 'data-title': 'Practice: ' + l.title }) : null,
       h('div', { class: 'lessonnav' },
