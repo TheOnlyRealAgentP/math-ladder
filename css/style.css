@@ -84,6 +84,9 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); border-color:
 .lesson li { margin: .25rem 0; }
 .box { border-left: 4px solid var(--accent); background: var(--panel); border-radius: 0 10px 10px 0; padding: .7rem 1rem; margin: 1rem 0; box-shadow: var(--shadow); }
 .box.ex { border-color: var(--c3); }
+.videos .box p { margin: .3rem 0; }
+.videos .box ul { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+.videos .box li { margin: .2rem 0; }
 .box.warn { border-color: var(--c4); }
 .box > b:first-child, .box > strong:first-child { display: block; margin-bottom: .2rem; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }

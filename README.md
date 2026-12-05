@@ -9,6 +9,7 @@ Live site: https://theonlyrealagentp.github.io/math-ladder/
 - **13 courses, 82 lessons**: Arithmetic, Pre-Algebra, Algebra I, Geometry, Algebra II, Trigonometry, Precalculus, Calculus I, II and III, Linear Algebra, Probability & Statistics, Differential Equations.
 - **Interactive widgets** inside the lessons: number line, fraction bars, balance scale, unit circle, secant-to-tangent, Riemann sums, Taylor polynomials, slope fields, phase planes and more.
 - **48 calculators**: scientific, fractions, graphing, equation solver, matrices, derivatives, integrals, limits, statistics, distributions, ODE solvers, Laplace transforms and others.
+- **Video lessons** linked from every lesson: Professor Leonard's lectures for Calculus I–III, 3Blue1Brown's *Essence of linear algebra* for Linear Algebra, and The Organic Chemistry Tutor as a second explanation everywhere. The links live in `js/videos.js`.
 - **Practice problems** generated at random with instant checking (119 problem types). Progress is saved in your browser.
 
 ## Running it locally

@@ -91,7 +91,7 @@ MATH.course({
 <b>Take logs</b> \(5^x = 12 \Rightarrow x = \dfrac{\ln 12}{\ln 5} \approx 1.544\)<br>
 <b>Log equation</b> \(\log_2(x - 1) = 4 \Rightarrow x - 1 = 2^4 \Rightarrow x = 17\)</div>
 <h2>Growth and decay</h2>
-<p>Compound interest: \(A = P\left(1 + \frac{r}{n}\right)^{nt}\). Continuous growth or decay: \(A = Pe^{rt}\). The doubling time is \(\frac{\ln 2}{r}\).</p>
+<p>Compound interest: \(A = P\left(1 + \frac{r}{n}\right)^{nt}\). Continuous growth or decay: \(A = Pe^{rt}\). For continuous growth the doubling time is \(\frac{\ln 2}{r}\).</p>
 <div data-calc="log"></div>`
     },
     {
@@ -104,7 +104,7 @@ MATH.course({
 <div class="box ex"><b>Example</b> Sum \(1 + 2 + \cdots + 100\). Here \(n = 100\), so \(S = \frac{100}{2}(1 + 100) = 5050\).</div>
 <h2>Geometric sequences</h2>
 <p>Each term multiplies by a fixed <b>common ratio</b> \(r\): 2, 6, 18, 54, …</p>
-<div class="box">\[a_n = a_1 r^{n-1} \qquad\qquad S_n = a_1\frac{1 - r^n}{1 - r}\]</div>
+<div class="box">\[a_n = a_1 r^{n-1} \qquad\qquad S_n = a_1\frac{1 - r^n}{1 - r} \quad (r \ne 1)\]</div>
 <p>If \(|r| &lt; 1\), the terms shrink fast enough that the infinite sum is finite:</p>
 <div class="box">\[S_\infty = \frac{a_1}{1 - r}\]</div>
 <div class="box ex"><b>Example</b> \(\tfrac12 + \tfrac14 + \tfrac18 + \cdots = \dfrac{1/2}{1 - 1/2} = 1\)</div>

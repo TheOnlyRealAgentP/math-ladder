@@ -90,7 +90,7 @@ Only 16%, because the healthy group is so much larger.</div>
 <h2>Confidence intervals</h2>
 <p>A sample mean \(\bar x\) is our best guess for the population mean \(\mu\), but it varies from sample to sample. A <b>confidence interval</b> gives a range of plausible values:</p>
 <div class="box">\[\bar x \pm t^*\frac{s}{\sqrt n}\]
-The second part is the <b>margin of error</b>. Use \(z^* = 1.96\) for 95% confidence when \(\sigma\) is known or \(n\) is large; otherwise use \(t^*\) with \(n - 1\) degrees of freedom.</div>
+The second part is the <b>margin of error</b>. The multiplier \(t^*\) comes from the t distribution with \(n - 1\) degrees of freedom. When \(n\) is large (or \(\sigma\) is known) it is close to the normal value \(z^* = 1.96\) for 95% confidence.</div>
 <div class="box ex"><b>Example</b> 100 light bulbs last \(\bar x = 1200\) hours on average with \(s = 80\). A 95% interval is \(1200 \pm 1.96\cdot\frac{80}{10} = (1184.3,\; 1215.7)\).</div>
 <p>"95% confident" means: if we repeated the sampling many times, about 95% of the intervals built this way would contain the true mean. To halve the margin of error you need four times the sample size.</p>
 <h2>Hypothesis tests</h2>

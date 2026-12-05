@@ -19,7 +19,7 @@ MATH.course({
 <div class="box ex"><b>Example</b> \(x^2 + y^2 - 6x + 4y - 12 = 0\)
 \[(x^2 - 6x + 9) + (y^2 + 4y + 4) = 12 + 9 + 4 \Rightarrow (x - 3)^2 + (y + 2)^2 = 25\]
 A circle with center \((3, -2)\) and radius 5.</div>
-<p>Planets move on ellipses with the sun at one focus. Satellite dishes are parabolas because every incoming ray reflects through the focus.</p>`
+<p>Planets move on ellipses with the sun at one focus. Satellite dishes are parabolas because every ray arriving parallel to the axis reflects through the focus.</p>`
     },
     {
       id: 'vectors', title: 'Vectors', practice: ['precalc.vecmag', 'precalc.dot'],

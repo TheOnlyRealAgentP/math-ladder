@@ -87,7 +87,8 @@ is all \(c_i = 0\). Otherwise they are <b>dependent</b>: at least one is redunda
 <div class="box"><ul>
 <li><b>Column space</b> \(\text{Col}\,A\): the span of the columns, which is every \(\mathbf{b}\) for which \(A\mathbf{x} = \mathbf{b}\) can be solved. A basis: the pivot columns of the original \(A\).</li>
 <li><b>Null space</b> \(\text{Nul}\,A\): every solution of \(A\mathbf{x} = \mathbf{0}\). A basis: one vector for each free variable.</li>
-<li><b>Row space</b>: the span of the rows. A basis: the nonzero rows of the RREF.</li></ul></div>
+<li><b>Row space</b>: the span of the rows. A basis: the nonzero rows of the RREF.</li>
+<li><b>Left null space</b> \(\text{Nul}\,A^T\): every solution of \(A^T\mathbf{y} = \mathbf{0}\). Its dimension is \(m - \text{rank}\,A\).</li></ul></div>
 <div class="box"><b>Rank–nullity theorem</b>
 \[\text{rank}\,A + \dim\text{Nul}\,A = n \quad(\text{number of columns})\]
 The <b>rank</b> is the number of pivots, the dimension of both the column space and the row space.</div>
@@ -99,7 +100,7 @@ The <b>rank</b> is the number of pivots, the dimension of both the column space 
     {
       id: 'eigenvalues', title: 'Eigenvalues and eigenvectors', practice: ['linalg.eig'],
       html: String.raw`
-<p>Most vectors change direction when multiplied by a matrix. An <b>eigenvector</b> is a nonzero vector that does not: \(A\) only stretches it.</p>
+<p>Most vectors change direction when multiplied by a matrix. An <b>eigenvector</b> is a nonzero vector that stays on its own line: \(A\) only stretches it, shrinks it or flips it.</p>
 <div class="box">\[A\mathbf{v} = \lambda\mathbf{v}\]
 The stretch factor \(\lambda\) is the <b>eigenvalue</b>.</div>
 <p>In the picture, dashed lines mark eigenvector directions. Points on those lines stay on them.</p>
@@ -117,7 +118,7 @@ For \(\lambda = 2\): \(\begin{bmatrix}2 &amp; 1\\2 &amp; 1\end{bmatrix}\mathbf{v
 <p>If \(A\) has \(n\) independent eigenvectors, put them in the columns of \(P\) and the eigenvalues on the diagonal of \(D\). Then</p>
 <div class="box">\[A = PDP^{-1} \qquad\text{and so}\qquad A^k = PD^kP^{-1}\]</div>
 <p>Powers of a diagonal matrix are trivial, so this makes \(A^{100}\) easy. It is also how systems of differential equations \(\mathbf{x}' = A\mathbf{x}\) are solved: each eigenvector gives a solution \(e^{\lambda t}\mathbf{v}\).</p>
-<div class="box"><b>Good to know</b> Symmetric matrices always have real eigenvalues and orthogonal eigenvectors. Rotation matrices have complex eigenvalues, because a rotation leaves no real direction fixed.</div>
+<div class="box"><b>Good to know</b> Real symmetric matrices always have real eigenvalues, and eigenvectors for different eigenvalues are orthogonal. A rotation of the plane (by anything other than 0° or 180°) has complex eigenvalues, because it leaves no real direction fixed.</div>
 <div data-calc="matrix"></div>`
     }
   ]

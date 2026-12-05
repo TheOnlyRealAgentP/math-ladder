@@ -132,7 +132,7 @@ Add them: \(6x = 18\), so \(x = 3\). Back-substitute: \(2(3) + 3y = 12\) gives \
 <div class="box ex">\(x^2 + 6x - 7 = 0 \Rightarrow x^2 + 6x + 9 = 16 \Rightarrow (x + 3)^2 = 16 \Rightarrow x = -3 \pm 4\), so \(x = 1\) or \(x = -7\).</div>
 <p><b>3. The quadratic formula.</b> It always works:</p>
 <div class="box">\[x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\]</div>
-<p>The <b>discriminant</b> \(b^2 - 4ac\) tells you what to expect: positive means two real solutions, zero means one, negative means none (two complex solutions).</p>
+<p>The <b>discriminant</b> \(b^2 - 4ac\) tells you what to expect: positive means two real solutions, zero means one repeated solution, negative means no real solutions (the two solutions are complex).</p>
 <h2>The vertex</h2>
 <p>The parabola turns at its vertex, where \(x = -\dfrac{b}{2a}\). It opens up when \(a &gt; 0\) (the vertex is a minimum) and down when \(a &lt; 0\) (a maximum). Vertex form is \(y = a(x - h)^2 + k\) with vertex \((h, k)\).</p>
 <div data-calc="quadratic"></div>`
