@@ -1,0 +1,53 @@
+# Math Ladder
+
+An interactive math site that runs from basic arithmetic to differential equations.
+
+Live site: https://theonlyrealagentp.github.io/math-ladder/
+
+## What's in it
+
+- **13 courses, 82 lessons**: Arithmetic, Pre-Algebra, Algebra I, Geometry, Algebra II, Trigonometry, Precalculus, Calculus I, II and III, Linear Algebra, Probability & Statistics, Differential Equations.
+- **Interactive widgets** inside the lessons: number line, fraction bars, balance scale, unit circle, secant-to-tangent, Riemann sums, Taylor polynomials, slope fields, phase planes and more.
+- **48 calculators**: scientific, fractions, graphing, equation solver, matrices, derivatives, integrals, limits, statistics, distributions, ODE solvers, Laplace transforms and others.
+- **Practice problems** generated at random with instant checking (119 problem types). Progress is saved in your browser.
+
+## Running it locally
+
+There is no build step. Serve the folder with any static server:
+
+```
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `index.html` | Page shell and script order |
+| `css/style.css` | Styles, light and dark themes |
+| `js/core.js` | Shared helpers and the course/calculator/problem registry |
+| `js/plot.js` | Canvas plotting class |
+| `js/widgets.js`, `js/widgets2.js` | Lesson widgets |
+| `js/practice.js` | Quiz engine and problem generators |
+| `js/calculators.js`, `js/calculators2.js` | Calculators |
+| `js/app.js` | Router, sidebar, search |
+| `content/` | One file per course |
+| `vendor/` | KaTeX, math.js, nerdamer |
+
+To add a lesson, add an entry to the `lessons` array in the course file under `content/`. To add a calculator, call `MATH.calc({...})` in one of the calculator files.
+
+## Accuracy
+
+Symbolic answers (simplify, factor, antiderivatives, limits, Laplace transforms, exact equation solutions) are checked numerically before they are shown. If a check fails, the calculator falls back to a numeric answer.
+
+## Third-party libraries
+
+- [KaTeX](https://katex.org/) (MIT)
+- [math.js](https://mathjs.org/) (Apache-2.0)
+- [nerdamer](https://nerdamer.com/) (MIT)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

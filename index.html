@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Ladder — arithmetic to differential equations</title>
+<meta name="description" content="Interactive math lessons, practice and calculators, from basic arithmetic through differential equations.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='70' font-size='62' text-anchor='middle' fill='white' font-family='Georgia,serif'>∑</text></svg>">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="iconbtn" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="#/"><span class="logo">∑</span> Math Ladder</a>
+  <nav class="toplinks">
+    <a href="#/" data-nav="learn">Learn</a>
+    <a href="#/calculators" data-nav="calculators">Calculators</a>
+    <a href="#/practice" data-nav="practice">Practice</a>
+  </nav>
+  <div class="searchwrap">
+    <input id="search" type="search" placeholder="Search lessons and calculators…" autocomplete="off">
+    <div id="searchResults" class="searchresults" hidden></div>
+  </div>
+  <button id="themeBtn" class="iconbtn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="shell">
+  <aside id="sidebar" class="sidebar"></aside>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="vendor/math.min.js"></script>
+<script src="vendor/nerdamer/nerdamer.core.js"></script>
+<script src="vendor/nerdamer/Algebra.js"></script>
+<script src="vendor/nerdamer/Calculus.js"></script>
+<script src="vendor/nerdamer/Solve.js"></script>
+<script src="vendor/nerdamer/Extra.js"></script>
+
+<script src="js/core.js"></script>
+<script src="js/plot.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/widgets2.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/calculators.js"></script>
+<script src="js/calculators2.js"></script>
+
+<script src="content/01-arithmetic.js"></script>
+<script src="content/02-prealgebra.js"></script>
+<script src="content/03-algebra1.js"></script>
+<script src="content/04-geometry.js"></script>
+<script src="content/05-algebra2.js"></script>
+<script src="content/06-trigonometry.js"></script>
+<script src="content/07-precalculus.js"></script>
+<script src="content/08-calculus1.js"></script>
+<script src="content/09-calculus2.js"></script>
+<script src="content/10-calculus3.js"></script>
+<script src="content/11-linear-algebra.js"></script>
+<script src="content/12-statistics.js"></script>
+<script src="content/13-differential-equations.js"></script>
+
+<script src="js/app.js"></script>
+</body>
+</html>
