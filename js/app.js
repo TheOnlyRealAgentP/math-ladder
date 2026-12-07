@@ -32,7 +32,7 @@
     root.querySelectorAll('[data-calc]').forEach(el => {
       const c = M.calcs.find(x => x.id === el.dataset.calc); if (!c) return;
       el.classList.add('widget');
-      el.append(h('div', { class: 'wtitle' }, c.title, h('a', { href: '#/calc/' + c.id, style: 'font-weight:400;font-size:.85rem;margin-left:auto' }, 'open full page →')));
+      el.append(h('div', { class: 'wtitle' }, c.title, h('a', { href: c.id === 'graph' ? '#/graph' : '#/calc/' + c.id, style: 'font-weight:400;font-size:.85rem;margin-left:auto' }, 'open full page →')));
       const body = h('div'); el.append(body);
       try { c.render(body); } catch (e) { body.textContent = 'This calculator failed to load: ' + e.message; }
     });
@@ -166,9 +166,9 @@
       h('a', { href: '#/calculators', class: parts[0] === 'calculators' || parts[0] === 'calc' ? 'active' : '' }, 'All calculators'),
       h('a', { href: '#/practice', class: parts[0] === 'practice' ? 'active' : '' }, 'Practice problems'),
       h('a', { href: '#/worksheets', class: sheetRoute.test(parts[0]) ? 'active' : '' }, 'Worksheets and tests'),
-      h('a', { href: '#/calc/graph' }, 'Graphing calculator'), h('a', { href: '#/calc/scientific' }, 'Scientific calculator'));
+      h('a', { href: '#/graph', class: parts[0] === 'graph' ? 'active' : '' }, 'Graphing calculator'), h('a', { href: '#/calc/scientific' }, 'Scientific calculator'));
     document.querySelectorAll('.toplinks a').forEach(a => {
-      const n = a.dataset.nav, on = n === 'calculators' ? /^calc/.test(parts[0]) : n === 'practice' ? parts[0] === 'practice' : n === 'worksheets' ? sheetRoute.test(parts[0]) : !/^(calc|practice|worksheet|test|paper)/.test(parts[0]);
+      const isG = parts[0] === 'graph' || (parts[0] === 'calc' && parts[1] === 'graph'), n = a.dataset.nav, on = n === 'graph' ? isG : isG ? false : n === 'calculators' ? /^calc/.test(parts[0]) : n === 'practice' ? parts[0] === 'practice' : n === 'worksheets' ? sheetRoute.test(parts[0]) : !/^(calc|practice|worksheet|test|paper|graph)/.test(parts[0]);
       a.classList.toggle('active', on);
     });
   }
@@ -178,7 +178,7 @@
   const buildIndex = () => {
     index = [];
     M.courses.forEach(c => { index.push({ t: c.title, s: 'course', href: '#/course/' + c.id, k: (c.title + ' ' + c.blurb).toLowerCase() }); c.lessons.forEach(l => index.push({ t: l.title, s: c.title, href: '#/lesson/' + c.id + '/' + l.id, k: (l.title + ' ' + c.title + ' ' + l.html.replace(/<[^>]+>|\\[()[\]]/g, ' ')).toLowerCase() })); });
-    M.calcs.forEach(c => index.push({ t: c.title, s: 'calculator', href: '#/calc/' + c.id, k: (c.title + ' ' + c.desc + ' calculator').toLowerCase(), calc: 1 }));
+    M.calcs.forEach(c => index.push({ t: c.title, s: 'calculator', href: c.id === 'graph' ? '#/graph' : '#/calc/' + c.id, k: (c.title + ' ' + c.desc + ' calculator').toLowerCase(), calc: 1 }));
   };
   search.addEventListener('input', () => {
     if (!index) buildIndex();
@@ -199,11 +199,14 @@
   function route() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
     results.hidden = true; search.value = ''; drawer(false); topbar.classList.remove('searching');
+    // the graphing calculator takes the whole window; the course list becomes a drawer behind the menu button
+    document.body.classList.toggle('graphing', parts[0] === 'graph' || (parts[0] === 'calc' && parts[1] === 'graph'));
     try {
       if (!parts[0]) home();
       else if (parts[0] === 'course') coursePage(parts[1]);
       else if (parts[0] === 'lesson') lessonPage(parts[1], parts[2]);
       else if (parts[0] === 'calculators') calcIndex();
+      else if (parts[0] === 'graph' || (parts[0] === 'calc' && parts[1] === 'graph')) { document.title = 'Graphing calculator — Math Ladder'; main.innerHTML = ''; main.appendChild(M.graph.page(parts[0] === 'graph' ? parts.slice(1) : [])); }
       else if (parts[0] === 'calc') calcPage(parts[1]);
       else if (parts[0] === 'practice') practicePage(parts[1]);
       else if (parts[0] === 'worksheets') page('wide', M.sheets.index(parts[1]));

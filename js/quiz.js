@@ -17,7 +17,7 @@
         const body = h('div', { class: 'dockbody' }), c = M.calcs.find(x => x.id === 'scientific');
         dock = h('aside', { class: 'calcdock noprint', 'aria-label': 'Calculator' },
           h('div', { class: 'dockhead' }, h('b', null, 'Calculator'),
-            h('a', { href: '#/calc/graph', target: '_blank', rel: 'noopener' }, 'Graphing ↗'), h('a', { href: '#/calculators', target: '_blank', rel: 'noopener' }, 'All ↗'),
+            h('a', { href: '#/graph', target: '_blank', rel: 'noopener' }, 'Graphing ↗'), h('a', { href: '#/calculators', target: '_blank', rel: 'noopener' }, 'All ↗'),
             h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close calculator', onclick: () => calcDock.toggle(false) }, '×')),
           body);
         dock.hidden = true; document.body.append(dock);

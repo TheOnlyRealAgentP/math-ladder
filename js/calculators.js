@@ -187,7 +187,7 @@
 
   // ---------- Graphing ----------
   M.calc({
-    id: 'graph', title: 'Graphing calculator', cat: ALG, desc: 'Plot several functions at once. Drag to pan, scroll or pinch to zoom, hover to trace.',
+    id: 'graph', title: 'Graphing calculator', cat: ALG, desc: 'Curves, equations, inequalities, sliders, tables, data fits, parametric and polar graphs. Drag to move, scroll or pinch to zoom.',
     render(el) {
       const saved = M.store.get('graph', ['x^2 - 3', 'sin(2x)', '']);
       const list = h('div'), out = M.out(), rowsEl = [];

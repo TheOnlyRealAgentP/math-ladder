@@ -8,6 +8,7 @@ Live site: https://theonlyrealagentp.github.io/math-ladder/
 
 - **13 courses, 82 lessons**: Arithmetic, Pre-Algebra, Algebra I, Geometry, Algebra II, Trigonometry, Precalculus, Calculus I, II and III, Linear Algebra, Probability & Statistics, Differential Equations.
 - **Interactive widgets** inside the lessons: number line, fraction bars, balance scale, unit circle, secant-to-tangent, Riemann sums, Taylor polynomials, slope fields, phase planes and more.
+- **Graphing calculator** (`#/graph`): curves, implicit equations, shaded inequalities, sliders with animation, draggable points, piecewise rules, parametric and polar curves, lists, tables, regressions with `~`, derivatives, integrals and sums. Typed input is typeset as you go; graphs save in the browser and share by link.
 - **48 calculators**: scientific, fractions, graphing, equation solver, matrices, derivatives, integrals, limits, statistics, distributions, ODE solvers, Laplace transforms and others.
 - **Video lessons** linked from every lesson: Professor Leonard's lectures for Calculus I–III, 3Blue1Brown's *Essence of linear algebra* for Linear Algebra, and Steve Crow and The Organic Chemistry Tutor as second explanations. Videos play inside the page. The links live in `js/videos.js`.
 - **Practice problems** generated at random with instant checking (354 problem types). Progress is saved in your browser.
@@ -42,6 +43,8 @@ Then open http://localhost:8000.
 | `js/quiz.js` | Tests on screen, results and review, the pop-up calculator |
 | `js/worksheets.js` | Worksheets, tests, print layout, and the textbook pacing map |
 | `js/calculators.js`, `js/calculators2.js` | Calculators |
+| `js/graph-lang.js` | Graphing calculator language: parser, compiler, numeric runtime |
+| `js/graph.js` | Graphing calculator page: expression list, canvas drawing, tables, sliders |
 | `js/app.js` | Router, sidebar, search |
 | `content/` | One file per course |
 | `vendor/` | KaTeX, math.js, nerdamer |
