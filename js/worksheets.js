@@ -161,22 +161,47 @@
   const seeded = (seed, fn) => { const old = Math.random; Math.random = rng(seed); try { return fn(); } finally { Math.random = old; } };
   const formName = s => (s >= 1 && s <= 26 ? 'Form ' + String.fromCharCode(64 + s) : 'Version ' + s);
   const letter = i => String.fromCharCode(65 + i);
-  function build(groups, n, seed) {
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Theory questions live in M.theory (theory.js, theory-calc.js), each tagged with a lesson or a textbook section.
+  const theoryFor = tags => (tags && tags.length ? (M.theory || []).filter(t => tags.includes(t.tag)) : []);
+  const theoryItem = t => ({ type: 'mc', q: t.q, a: t.choices[0], choices: t.choices, order: t.tf ? ['True', 'False'] : shuf(t.choices), sol: t.why, theory: true, id: t.id });
+  const problem = (id, seen) => {
+    let p, tries = 0; do { p = M.gens[id].fn(); } while (seen.has(p.q) && ++tries < 25);
+    seen.add(p.q); p.gid = id;
+    if (p.type === 'mc') p.order = shuf(p.choices);
+    return p;
+  };
+  // opts.mix: 'both' (about one theory question in three), 'theory' or 'problems'.
+  // opts.fresh: a map of question id to times seen; the least-seen theory questions then go first.
+  // Lettered forms leave it off so they never change.
+  function build(groups, n, seed, opts) {
+    const mix = (opts && opts.mix) || 'problems', stat = opts && opts.fresh && typeof opts.fresh === 'object' ? opts.fresh : null;
     return seeded(seed * 7919 + n, () => {
-      const counts = groups.map(() => 0), out = [], seen = new Set();
+      const counts = groups.map(() => 0), seen = new Set(), per = groups.map(() => []);
       for (let i = 0; i < n; i++) counts[(i + seed) % groups.length]++;
+      const pools = groups.map(g => { const p = mix === 'problems' ? [] : shuf(theoryFor(g.tags)); if (stat) p.sort((a, b) => (stat[a.id] || 0) - (stat[b.id] || 0)); return p; });
+      let short = 0;
       groups.forEach((g, gi) => {
-        for (let k = 0; k < counts[gi]; k++) {
-          const id = g.ids[(k + seed) % g.ids.length];
-          let p, tries = 0; do { p = M.gens[id].fn(); } while (seen.has(p.q) && ++tries < 25);
-          seen.add(p.q);
-          if (p.type === 'mc') { p.order = p.choices.slice(); for (let i = p.order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p.order[i], p.order[j]] = [p.order[j], p.order[i]]; } }
-          out.push({ p, g: gi });
-        }
+        const c = counts[gi], nt = mix === 'theory' ? Math.min(c, pools[gi].length) : Math.min(pools[gi].length, Math.floor((c + (gi + seed) % 3) / 3));
+        pools[gi].splice(0, nt).forEach(t => per[gi].push({ p: theoryItem(t), g: gi }));
+        if (mix === 'theory') { short += c - nt; return; }
+        for (let k = 0; k < c - nt; k++) per[gi].push({ p: problem(g.ids[(k + seed) % g.ids.length], seen), g: gi });
       });
+      // a theory-only test fills its empty places from the groups that still have questions
+      for (let moved = true; short > 0 && moved;) { moved = false; pools.forEach((p, gi) => { if (short > 0 && p.length) { per[gi].push({ p: theoryItem(p.shift()), g: gi }); short--; moved = true; } }); }
+      return [].concat(...per);
+    });
+  }
+  // A drill built from named questions: the same theory questions, and fresh numbers for the same problem types.
+  function buildFixed(fixed, seed) {
+    return seeded(seed * 7919 + 1, () => {
+      const seen = new Set(), out = [];
+      (fixed.theory || []).forEach(id => { const t = (M.theory || []).find(x => x.id === id); if (t) out.push({ p: theoryItem(t), g: 0 }); });
+      (fixed.gens || []).forEach(id => { if (M.gens[id]) out.push({ p: problem(id, seen), g: 0 }); });
       return out;
     });
   }
+  const itemsFor = (spec, n, seed, opts) => (spec.fixed ? buildFixed(spec.fixed(), seed) : build(spec.groups, n, seed, opts));
   const typeOf = p => p.type || (Array.isArray(p.a) ? 'list' : typeof p.a === 'number' ? 'num' : 'expr');
   const keyHTML = p => (p.type === 'mc' ? '<b>' + letter(p.order.indexOf(p.a)) + '.</b> ' + p.a : M.answerHTML(p));
 
@@ -184,8 +209,8 @@
   function sheet(spec, seed) {
     const isTest = spec.kind === 'test', nOpts = spec.nOpts || (isTest ? [10, 20, 30] : [8, 12, 20, 30]), nKey = spec.nKey || (isTest ? 'testN' : 'sheetN'), nDef = spec.nDef || (isTest ? 20 : 12);
     let n = M.store.get(nKey, nDef); if (!nOpts.includes(n)) n = nDef;
-    const items = build(spec.groups, n, seed), rows = [];
-    const go = s => { location.hash = spec.route + '/' + s; };
+    const mix = isTest ? M.store.get('mix', 'both') : 'problems', items = itemsFor(spec, n, seed, { mix }), rows = [];
+    const paperRoute = spec.route.replace('#/test/', '#/paper/'), go = s => { location.hash = paperRoute + '/' + s; };
     const field = (label, cls) => h('label', { class: 'shfield ' + (cls || '') }, h('span', null, label + ':'), h('input', { type: 'text', autocomplete: 'off', 'aria-label': label }));
 
     const body = h('div', { class: 'probs' });
@@ -253,11 +278,14 @@
     };
     const sel = h('select', { 'aria-label': 'Number of problems' }, nOpts.map(v => { const o = h('option', { value: v }, v + ' problems'); o.selected = v === n; return o; }));
     sel.addEventListener('change', () => { M.store.set(nKey, +sel.value); M.route(); });
+    const mixSel = isTest && !spec.fixed ? h('select', { 'aria-label': 'Kinds of questions' }, mixes.map(([v, t]) => { const o = h('option', { value: v }, t); o.selected = v === mix; return o; })) : null;
+    if (mixSel) mixSel.addEventListener('change', () => { M.store.set('mix', mixSel.value); M.route(); });
     const bar = h('div', { class: 'shbar noprint' },
-      h('div', { class: 'shrow' }, sel,
+      isTest ? h('p', { style: 'margin:0 0 .5rem' }, h('a', { class: 'btnlink', href: spec.route + '/' + seed }, '← Take this test on screen, one question at a time')) : null,
+      h('div', { class: 'shrow' }, spec.fixed ? null : sel, mixSel,
         seed > 1 ? M.btn('← ' + formName(seed - 1), () => go(seed - 1), 'ghost') : null, M.btn(formName(seed + 1) + ' →', () => go(seed + 1), 'ghost'),
         opt('sheetWork', 'Space to show work', 'work', paper, false), opt('sheetKey', 'Answer key', 'withkey', paper, false)),
-      h('div', { class: 'shrow' }, M.btn(isTest ? 'Submit test' : 'Check answers', grade), M.btn('Clear', clear, 'ghost'), M.btn('Print', () => window.print(), 'ghost')),
+      h('div', { class: 'shrow' }, M.btn(isTest ? 'Submit test' : 'Check answers', grade), M.btn('Clear', clear, 'ghost'), M.btn('Print', () => window.print(), 'ghost'), M.calcDock ? M.calcDock.button() : null),
       h('p', { class: 'hint' }, 'Online: type each answer in its blank, then ' + (isTest ? 'submit' : 'check') + '. On paper: press Print. Menus and buttons are left off the printout, and each form always has the same problems, so a printed key matches.'));
     const wrap = h('div', { class: 'sheetwrap' },
       h('div', { class: 'crumbs noprint' }, h('a', { href: '#/worksheets' }, 'Worksheets and tests'), spec.back ? [' / ', h('a', { href: spec.back[0] }, spec.back[1])] : null),
@@ -273,10 +301,21 @@
     const ci = M.courses.indexOf(c) + 1, li = c.lessons.indexOf(l) + 1;
     return { kind: 'worksheet', route: '#/worksheet/' + cid + '/' + lid, sup: 'Chapter ' + ci + ': ' + c.title, title: 'Section ' + ci + '.' + li + ' ' + l.title, groups: ids.map(id => ({ title: M.gens[id].title, ids: [id] })), back: ['#/lesson/' + cid + '/' + lid, 'Lesson: ' + l.title] };
   };
+  const mixes = [['both', 'Theory and problems'], ['problems', 'Problems only'], ['theory', 'Theory only']];
+  // a lesson's own theory questions, plus those of the textbook sections it teaches
+  const lessonTags = key => { const out = [key]; M.stewart.chapters.forEach(ch => ch.sections.forEach(s => { if (s[2] === key) out.push(s[0]); })); return out; };
+  const lessonQuiz = (cid, lid) => {
+    const c = M.courses.find(x => x.id === cid), l = c && c.lessons.find(x => x.id === lid), ids = l ? M.lessonGens(c, l) : [];
+    if (!ids.length) return null;
+    return { kind: 'test', route: '#/test/lesson/' + cid + '/' + lid, sup: c.title, title: l.title + ' Quiz', head: 'Quiz', groups: [{ title: l.title, ids, tags: lessonTags(cid + '/' + lid) }], nOpts: [5, 10, 15, 20], nDef: 10, nKey: 'quizN', back: ['#/lesson/' + cid + '/' + lid, 'Lesson: ' + l.title] };
+  };
+  // Questions answered wrong on earlier tests, most-missed first. A right answer later takes one miss off.
+  const missedList = () => { const st = M.store.get('qstat', {}), ids = Object.keys(st).filter(k => st[k][1] > 0).sort((a, b) => st[b][1] - st[a][1]); return { theory: ids.filter(k => k[0] !== 'g').slice(0, 30), gens: ids.filter(k => k[0] === 'g').map(k => k.slice(2)).slice(0, 30) }; };
+  const fixedSpec = (route, title, fixed) => ({ kind: 'test', route, sup: 'Review', title, head: 'Review', fixed, groups: [{ title: 'Review' }], nOpts: [0], nDef: 0, nKey: 'fixedN', back: ['#/worksheets', 'Worksheets and tests'] });
   const courseTest = cid => {
     const ex = M.stewart.exams.find(x => x.course === cid); if (ex) return bookFinal(ex, '#/test/' + cid);
     const c = M.courses.find(x => x.id === cid); if (!c) return null;
-    const groups = c.lessons.map(l => ({ title: l.title, ids: M.lessonGens(c, l) })).filter(g => g.ids.length);
+    const groups = c.lessons.map(l => ({ title: l.title, ids: M.lessonGens(c, l), tags: lessonTags(c.id + '/' + l.id) })).filter(g => g.ids.length);
     return groups.length ? { kind: 'test', route: '#/test/' + cid, sup: 'Chapter ' + (M.courses.indexOf(c) + 1), title: c.title + ' Chapter Test', groups, back: ['#/course/' + cid, c.title] } : null;
   };
   const bookSection = num => {
@@ -290,12 +329,12 @@
   const bookTest = n => {
     const ex = M.stewart.exams.find(x => x.id === String(n)); if (ex) return bookFinal(ex, '#/test/stewart/' + ex.id);
     const ch = M.stewart.chapters.find(x => String(x.n) === String(n)); if (!ch) return null;
-    const groups = ch.sections.map(s => ({ title: s[1], ids: live(s[3]) })).filter(g => g.ids.length);
+    const groups = ch.sections.map(s => ({ title: '§' + s[0] + ' ' + s[1], ids: live(s[3]), tags: [s[0]] })).filter(g => g.ids.length);
     return groups.length ? Object.assign({ kind: 'test', route: '#/test/stewart/' + ch.n, sup: 'Calculus · Chapter ' + ch.n + ' · ' + secRange([ch]), title: ch.title + ' Practice Test', head: 'Practice Test', note: 'Problem types follow the exercise sets of ' + M.stewart.book + ', Chapter ' + ch.n + '.', groups }, calcOpts) : null;
   };
   function bookFinal(ex, route) {
     const chs = M.stewart.chapters.filter(ch => ex.chapters.includes(ch.n)), groups = [];
-    chs.forEach(ch => ch.sections.forEach(s => { if (live(s[3]).length) groups.push({ title: s[1], ids: live(s[3]), part: 'Chapter ' + ch.n + ': ' + ch.title }); }));
+    chs.forEach(ch => ch.sections.forEach(s => { if (live(s[3]).length) groups.push({ title: '§' + s[0] + ' ' + s[1], ids: live(s[3]), tags: [s[0]], part: 'Chapter ' + ch.n + ': ' + ch.title }); }));
     return Object.assign({ kind: 'test', route, sup: ex.name + ' · Chapters ' + ex.chapters[0] + ' to ' + ex.chapters[ex.chapters.length - 1], title: ex.name + ' Final Exam Practice', head: 'Final Exam', note: 'Cumulative. Problem types follow the exercise sets of ' + M.stewart.book + ', ' + secRange(chs) + '.', groups }, calcOpts);
   }
   const seedOf = s => { const v = parseInt(s, 10); return v >= 1 && v < 1e6 ? v : 1; };
@@ -309,7 +348,7 @@
     h('p', { style: 'margin-bottom:.2rem' }, h('b', null, 'Practice tests by subject:')),
     h('ul', { class: 'shlist' }, ex.chapters.concat(ex.extra).map(chLink))];
   const calcTests = () => [h('h2', null, 'Calculus practice tests'),
-    h('p', null, 'One practice test for each subject (textbook chapter) and a cumulative final for each course. Each test has 60 problems unless you pick another length at the top of the test, and each form is a different set of problems.'),
+    h('p', null, 'One practice test for each subject (textbook chapter) and a cumulative final for each course, with questions grouped by chapter. Each test has 60 questions unless you pick another length, and each form is a different set.'),
     bookNote(), M.stewart.exams.map(examBlock)];
   function bookGuide() {
     return [h('h2', null, 'Calculus section worksheets'), h('p', null, 'A short worksheet for each section, in the order the book teaches them.'),
@@ -328,17 +367,28 @@
     examFor: c => M.stewart.exams.find(x => x.course === c.id),
     examBlock,
     forms,
+    // The spec and form number for a test address: stewart/<chapter or final>, lesson/<course>/<lesson>, missed, drill, or <course>.
+    testSpec(parts) {
+      const k = parts[0];
+      if (k === 'stewart') return { spec: bookTest(parts[1]), seed: seedOf(parts[2]) };
+      if (k === 'lesson') return { spec: lessonQuiz(parts[1], parts[2]), seed: seedOf(parts[3]) };
+      if (k === 'missed') return { spec: fixedSpec('#/test/missed', 'Questions I missed', missedList), seed: seedOf(parts[1]) };
+      if (k === 'drill') return { spec: fixedSpec('#/test/drill', 'Redo: missed on the last test', () => M.store.get('drill', {})), seed: seedOf(parts[1]) };
+      return { spec: courseTest(k), seed: seedOf(parts[1]) };
+    },
+    items: itemsFor, fixedItems: buildFixed, formName, keyHTML, typeOf, mixes, missedList,
     page(kind, parts) {
-      const book = parts[0] === 'stewart';
-      const spec = kind === 'worksheet' ? (book ? bookSection(parts[1]) : lessonSpec(parts[0], parts[1])) : (book ? bookTest(parts[1]) : courseTest(parts[0]));
+      const book = parts[0] === 'stewart', t = kind === 'test' ? M.sheets.testSpec(parts) : null;
+      const spec = t ? t.spec : (book ? bookSection(parts[1]) : lessonSpec(parts[0], parts[1]));
       if (!spec) return null;
-      document.title = spec.title + ' — ' + (kind === 'test' ? 'Test' : 'Worksheet') + ' — Math Ladder';
-      return sheet(spec, seedOf(kind === 'worksheet' || book ? parts[2] : parts[1]));
+      document.title = spec.title + ' — ' + (kind === 'test' ? 'Printable test' : 'Worksheet') + ' — Math Ladder';
+      return sheet(spec, t ? t.seed : seedOf(parts[2]));
     },
     index(which) {
       document.title = 'Worksheets and tests — Math Ladder';
       const top = [h('h1', null, 'Worksheets and tests'),
-        h('p', { class: 'lead' }, 'Every lesson has a worksheet and every course has a chapter test. Work them on screen and get a score, or print them with a name line, answer blanks and an optional answer key.')];
+        h('p', { class: 'lead' }, 'Every lesson has a worksheet and a quiz, and every course has a test. Tests ask about the theory as well as the problems. Take them on screen one question at a time, with a calculator and a timer if you want one, or print them with an answer key.'),
+        (() => { const m = missedList(), n = m.theory.length + m.gens.length; return n ? h('p', null, h('a', { class: 'btnlink', href: '#/test/missed' }, 'Review the ' + n + ' question' + (n === 1 ? '' : 's') + ' I have missed →')) : null; })()];
       if (which === 'stewart') return top.concat([h('p', null, h('a', { href: '#/worksheets' }, '← All worksheets and tests'))], calcTests(), bookGuide());
       return top.concat(
         [h('p', null, h('a', { class: 'pill', href: '#/worksheets/stewart' }, 'Calculus practice tests and final exams (Stewart) →'))],

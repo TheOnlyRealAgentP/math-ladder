@@ -323,3 +323,117 @@ footer.foot { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--b
   a { color: inherit; text-decoration: none; }
   @page { margin: 0.6in; }
 }
+
+/* ---------- comfort: focus, motion, buttons (same habits as the CE and EE Toolbox sites) ---------- */
+html { scrollbar-gutter: stable; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+button.btn, a.btnlink, .iconbtn, .lessonlist a { transition: border-color .12s, background-color .12s, filter .12s, box-shadow .12s; }
+a.card:hover, .lessonlist a:hover { box-shadow: 0 4px 14px rgba(20, 25, 50, .12); }
+a.btnlink { display: inline-block; padding: .45rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); font-weight: 600; }
+a.btnlink:hover { border-color: var(--accent); text-decoration: none; }
+.iconbtn:hover { border-color: var(--accent); }
+button.btn.off { visibility: hidden; }
+button.btn.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+kbd { font: .78rem ui-monospace, Consolas, monospace; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--muted); }
+.pill.soft { background: var(--panel2); color: var(--muted); }
+.page.exampage { max-width: 1280px; }
+@media (min-width: 1700px) { .page { max-width: 1000px; } .page.wide { max-width: 1400px; } .page.exampage { max-width: 1500px; } }
+
+/* ---------- tests on screen ---------- */
+.exam h1 { margin-bottom: .2rem; }
+.excard { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow); margin: .8rem 0; }
+.exopts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; margin-bottom: .9rem; }
+.exopt { display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.exopt select { width: 100%; font-size: 1rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.exnote { background: var(--accent-soft); border-radius: 10px; padding: .6rem .9rem; }
+.exforms { margin-top: 1rem; }
+.exhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.extime { font: 700 1.25rem ui-monospace, Consolas, monospace; padding: .3rem .8rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.extime.low { color: var(--bad); border-color: var(--bad); }
+.exbody { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.2rem; align-items: start; }
+.exside { position: sticky; top: 70px; }
+.exside .excard { margin-top: .8rem; }
+.exq { min-height: 340px; display: flex; flex-direction: column; }
+.exqhead { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.exnum { font-weight: 700; margin-right: .3rem; }
+.exflag { margin-left: auto; border: 1px solid var(--border); background: var(--panel); color: var(--muted); border-radius: 8px; padding: .25rem .7rem; cursor: pointer; font: inherit; font-size: .88rem; }
+.exflag.on { color: var(--warn); border-color: var(--warn); font-weight: 600; }
+.exprompt { font-size: 1.15rem; line-height: 1.7; margin: .2rem 0 1rem; overflow-x: auto; overflow-y: hidden; }
+.exopts2 { display: grid; gap: .5rem; }
+.exchoice { display: flex; align-items: center; gap: .8rem; text-align: left; width: 100%; padding: .65rem .9rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; transition: border-color .12s, background-color .12s; }
+.exchoice:hover:not(:disabled) { border-color: var(--accent); }
+.exchoice.on { border-color: var(--accent); background: var(--accent-soft); }
+.exchoice:disabled { cursor: default; opacity: .85; }
+.exlet { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); font-weight: 700; font-size: .85rem; }
+.exchoice.on .exlet { background: var(--accent); color: #fff; }
+[data-theme="dark"] .exchoice.on .exlet { color: #0f1220; }
+.exinput { font-size: 1.15rem; padding: .6rem .8rem; max-width: 460px; }
+.exfb { margin-top: .9rem; }
+.exfb.ok, .exfb.no { padding: .6rem .9rem; border-radius: 10px; }
+.exfb.ok { background: var(--good-soft); color: var(--good); }
+.exfb.no { background: var(--bad-soft); }
+.exnav { display: flex; justify-content: space-between; gap: .6rem; margin-top: auto; padding-top: 1.2rem; flex-wrap: wrap; }
+.excount { font-weight: 600; font-size: .9rem; }
+.excard > .bar { margin: .5rem 0 .8rem; }
+.exgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+.exgpart { grid-column: 1 / -1; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: .35rem; }
+.exgpart:first-child { margin-top: 0; }
+.exgrid button { height: 32px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-size: .8rem; cursor: pointer; padding: 0; }
+.exgrid button:hover { border-color: var(--accent); }
+.exgrid button.done { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.exgrid button.flag { box-shadow: inset 0 -3px 0 var(--warn); }
+.exgrid button.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.exgrid button.ok { background: var(--good-soft); border-color: var(--good-soft); color: var(--good); }
+.exgrid button.no { background: var(--bad-soft); border-color: var(--bad-soft); color: var(--bad); }
+.exlegend { margin: .6rem 0 0; }
+.exsidebtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.exsidebtns button { flex: 1 1 auto; }
+.exscore { display: flex; align-items: center; gap: 1.2rem; }
+.exbig { font-size: 2.6rem; font-weight: 800; color: var(--accent); line-height: 1; }
+.exparts { display: grid; gap: .35rem; margin-top: .6rem; }
+.expart { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) 4.2rem; gap: .8rem; align-items: center; font-size: .92rem; }
+.expart .bar { margin: 0; }
+.exfrac { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.exactions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.exrev { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--good); border-radius: 10px; padding: .8rem 1rem; margin: .6rem 0; }
+.exrev.no { border-left-color: var(--bad); }
+.exrev.skip { border-left-color: var(--muted); }
+.exrev .exprompt { font-size: 1.02rem; margin-bottom: .5rem; }
+.exrev.ok .exnum { color: var(--good); }
+.exrev.no .exnum, .exrev.skip .exnum { color: var(--bad); }
+.exyours span, .exright span { color: var(--muted); font-size: .85rem; }
+.exright { color: var(--good); }
+.exwhy { margin-top: .4rem; font-size: .92rem; color: var(--muted); }
+.exreview.onlymissed .exrev.ok { display: none; }
+
+/* floating calculator */
+.calcdock { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 370px; max-width: calc(100vw - 32px); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, .28); padding: .6rem .8rem .8rem; }
+.dockhead { display: flex; align-items: center; gap: .8rem; margin-bottom: .4rem; font-size: .88rem; }
+.dockhead b { margin-right: auto; font-size: 1rem; }
+.dockhead .iconbtn { width: 30px; height: 30px; }
+.calcdock .keypad button { padding: .4rem 0; font-size: .85rem; }
+.calcdock .history { max-height: 90px; }
+.calcdock > .dockbody > .hint:last-child { display: none; }
+
+@media (max-width: 980px) {
+  .exbody { grid-template-columns: 1fr; }
+  .exside { position: static; }
+  .exgrid { max-height: 150px; }
+  .exq { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .excard { padding: .85rem .8rem; }
+  .exprompt { font-size: 1.05rem; }
+  .exinput { max-width: none; width: 100%; }
+  .exnav button { flex: 1 1 40%; }
+  .exchoice { min-height: 48px; }
+  .exgrid button { height: 38px; }
+  .exscore { gap: .8rem; }
+  .expart { grid-template-columns: minmax(0, 1fr) 3.6rem; }
+  .expart .bar { display: none; }
+  .calcdock { right: 0; left: 0; bottom: 0; width: auto; max-width: none; border-radius: 14px 14px 0 0; max-height: 62vh; }
+  a.btnlink { padding: .65rem 1rem; }
+}
+@media print { .calcdock, .exam .exside { display: none !important; } }
