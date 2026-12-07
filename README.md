@@ -10,9 +10,9 @@ Live site: https://theonlyrealagentp.github.io/math-ladder/
 - **Interactive widgets** inside the lessons: number line, fraction bars, balance scale, unit circle, secant-to-tangent, Riemann sums, Taylor polynomials, slope fields, phase planes and more.
 - **48 calculators**: scientific, fractions, graphing, equation solver, matrices, derivatives, integrals, limits, statistics, distributions, ODE solvers, Laplace transforms and others.
 - **Video lessons** linked from every lesson: Professor Leonard's lectures for Calculus I–III, 3Blue1Brown's *Essence of linear algebra* for Linear Algebra, and Steve Crow and The Organic Chemistry Tutor as second explanations. Videos play inside the page. The links live in `js/videos.js`.
-- **Practice problems** generated at random with instant checking (321 problem types). Progress is saved in your browser.
+- **Practice problems** generated at random with instant checking (354 problem types). Progress is saved in your browser.
 - **Worksheets and tests** for every lesson and course. Each one works on screen (type answers, get a score) and on paper (name line, answer blanks, optional work space and answer key). Forms A, B, C... always contain the same problems, so a printed key matches.
-- **Calculus by textbook chapter**: worksheets and chapter tests numbered to match Stewart's *Calculus: Early Transcendentals*, with each section linked to the lesson that teaches it. The problems are generated here, not copied from the book. The map lives in `js/worksheets.js`.
+- **Calculus practice tests**: a practice test for each chapter of Stewart's *Calculus: Early Transcendentals* (9th edition) and a cumulative final exam for Calculus I, II and III. 60 problems by default, with 20 to 100 available. Every problem comes from a problem type tied to a section of the book; the problems are generated here, not copied from the book. Each section also has a short worksheet linked to the lesson that teaches it. The map lives in `js/worksheets.js`.
 
 ## Running it locally
 
@@ -35,6 +35,7 @@ Then open http://localhost:8000.
 | `js/widgets.js`, `js/widgets2.js` | Lesson widgets |
 | `js/practice.js` | Quiz engine and problem generators |
 | `js/practice2.js` | More problem generators and the extra problem types for each lesson |
+| `js/practice3.js` | Problem generators for the remaining calculus textbook sections |
 | `js/worksheets.js` | Worksheets, tests, print layout, and the textbook pacing map |
 | `js/calculators.js`, `js/calculators2.js` | Calculators |
 | `js/app.js` | Router, sidebar, search |

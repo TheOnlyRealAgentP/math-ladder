@@ -75,8 +75,9 @@
       h('p', null, h('span', { class: 'pill' }, progress(c) + ' of ' + c.lessons.length + ' lessons complete')),
       h('ol', { class: 'lessonlist' }, c.lessons.map((l, k) => h('li', { class: isDone(c.id, l.id) ? 'done' : '' }, h('a', { href: '#/lesson/' + c.id + '/' + l.id }, h('span', { class: 'n' }, isDone(c.id, l.id) ? '✓' : k + 1), h('span', null, l.title))))),
       h('h2', null, 'Worksheets and tests'),
-      h('p', null, h('b', null, 'Chapter test: '), M.sheets.forms('#/test/' + c.id), h('span', { class: 'hint' }, ' · online or printed. Each lesson also has its own worksheet.')),
-      M.sheets.chaptersFor(c).length ? h('p', null, h('b', null, 'Tests by textbook chapter (Stewart): '), M.sheets.chaptersFor(c).map((ch, k) => [k ? ' · ' : '', h('a', { href: '#/test/stewart/' + ch.n }, 'Ch. ' + ch.n + ' ' + ch.title)]), ' · ', h('a', { href: '#/worksheets/stewart' }, 'pacing guide')) : null,
+      M.sheets.examFor(c) ? [M.sheets.examBlock(M.sheets.examFor(c)).slice(1), h('p', { class: 'hint' }, 'Tests follow Stewart, Calculus: Early Transcendentals. 60 problems each unless you pick another length. Online or printed. Each lesson also has its own worksheet.')]
+        : h('p', null, h('b', null, 'Chapter test: '), M.sheets.forms('#/test/' + c.id), h('span', { class: 'hint' }, ' · online or printed. Each lesson also has its own worksheet.')),
+      M.sheets.chaptersFor(c).length && !M.sheets.examFor(c) ? h('p', null, h('b', null, 'Tests by textbook chapter (Stewart): '), M.sheets.chaptersFor(c).map((ch, k) => [k ? ' · ' : '', h('a', { href: '#/test/stewart/' + ch.n }, 'Ch. ' + ch.n + ' ' + ch.title)]), ' · ', h('a', { href: '#/worksheets/stewart' }, 'pacing guide')) : null,
       h('h2', null, 'Mixed practice'),
       (() => { const q = h('div'); setTimeout(() => M.quiz(q, M.genList.filter(g => g.startsWith(c.prefix + '.')), c.title + ' review')); return q; })(),
       h('div', { class: 'lessonnav' },

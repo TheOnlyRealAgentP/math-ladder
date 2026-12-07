@@ -342,6 +342,19 @@
     'differential-equations/nonhomogeneous': [['4QlogcniHbs', 'Differential Equations - Undetermined Coefficients - Superposition Approach'], ['U-Lv5q9rPGY', 'Differential Equations - Variation Of Parameter']],
     'differential-equations/laplace': [['VQfHrG1o5Yk', 'LaPlace Transforms Ex. 1'], ['hGDzjWpyIrE', 'Solving Differential Equations Using LaPlace Transforms Ex. 1']]
   };
+  // Other teachers, for the lessons Steve Crow has no video on: key -> [YouTube id, title, who]
+  const others = {
+    'arithmetic/add-subtract': [['mAvuom42NyY', 'Math Antics - Multi-Digit Addition', 'Math Antics'], ['Y6M89-6106I', 'Math Antics - Multi-Digit Subtraction', 'Math Antics']],
+    'arithmetic/multiply-divide': [['FJ5qLWP3Fqo', 'Math Antics - Multi-Digit Multiplication Pt 1', 'Math Antics'], ['LGqBQrUYua4', 'Math Antics - Long Division', 'Math Antics']],
+    'prealgebra/variables-expressions': [['NybHckSEQBI', 'Algebra Basics: What Is Algebra? - Math Antics', 'Math Antics'], ['v-6MShC82ow', 'Algebra Basics: The Distributive Property - Math Antics', 'Math Antics']],
+    'geometry/angles-lines': [['DGKwdHMiqCg', 'Math Antics - Angle Basics', 'Math Antics'], ['_n3KZR1DSEo', 'Math Antics - Angles & Degrees', 'Math Antics'], ['H-E5rlpCVu4', 'Angles formed by parallel lines and transversals', 'Khan Academy']],
+    'algebra2/sequences-series': [['bxGmjouB6t4', 'Arithmetic Sequences (Precalculus - College Algebra 69)', 'Professor Leonard'], ['qyHCnYewdrQ', 'Geometric Sequences (Precalculus - College Algebra 71)', 'Professor Leonard'], ['_yDqkrbd5mk', 'Geometric Series (Precalculus - College Algebra 72)', 'Professor Leonard']],
+    'linear-algebra/vectors-combinations': [['WJlQzgS_itI', 'Introducing Linear Combinations & Span', 'Dr. Trefor Bazett'], ['OFALIHBY5Bw', 'Determining Linear Independence vs Linear Dependence', 'Dr. Trefor Bazett']],
+    'linear-algebra/vector-spaces': [['rgxyxcTwvuo', 'Subspaces are the Natural Subsets of Linear Algebra', 'Dr. Trefor Bazett'], ['YQRioQ1XUck', 'The Null Space & Column Space of a Matrix', 'Dr. Trefor Bazett'], ['vpl8EZwrqPk', 'The Dimension Theorem (and Rank)', 'Dr. Trefor Bazett']],
+    'linear-algebra/eigenvalues': [['4wTHFmZPhT0', 'What eigenvalues and eigenvectors mean geometrically', 'Dr. Trefor Bazett'], ['4u55V_Yp-QI', 'Example: Computing Eigenvalues and Eigenvectors', 'Dr. Trefor Bazett']],
+    'differential-equations/systems': [['aTMNQtzU0rU', 'Systems of Differential Equations: Linear Systems and the Eigenvalue Method', 'Dr. Trefor Bazett']],
+    'differential-equations/numerical': [['LV619RQ5rp4', 'Introduction to Euler\'s Method (Differential Equations 41)', 'Professor Leonard'], ['6iBJnrAmpe0', 'Using Euler\'s Method (Differential Equations 42)', 'Professor Leonard'], ['XAebkWQpPvU', 'Understanding Improved Euler\'s Method (Differential Equations 44)', 'Professor Leonard']]
+  };
   const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   // One preview card: thumbnail, who made it, and the title. A click plays the video in the page
   // (see M.videos); the href is kept so "open in new tab" still goes to YouTube.
@@ -364,6 +377,7 @@
     // phase-plane behavior is decided by eigenvalues, so the systems lesson borrows that chapter
     if (key === 'differential-equations/systems') cards.push(card(B.eigenvalues[0], B.eigenvalues[1], '3Blue1Brown'));
     (crow[key] || []).forEach(v => cards.push(card(v[0], v[1], 'Steve Crow')));
+    (others[key] || []).forEach(v => cards.push(card(v[0], v[1], v[2])));
     (oct[key] || []).forEach(v => cards.push(card(v[0], v[1], 'The Organic Chemistry Tutor')));
     const q = octQuery[key] || l.title;
     if (crow[key]) more.push(ext(YT + '@crowsmathclass/search?query=' + encodeURIComponent(q), 'Steve Crow: search “' + q + '”'));
