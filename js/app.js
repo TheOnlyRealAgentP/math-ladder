@@ -69,7 +69,7 @@
     const c = M.courses.find(x => x.id === id); if (!c) return notFound();
     document.title = c.title + ' — Math Ladder';
     const i = M.courses.indexOf(c);
-    page('',
+    page('coursepage',
       h('div', { class: 'crumbs' }, h('a', { href: '#/' }, 'Learn'), ' / ' + c.title),
       h('h1', null, c.title), h('p', { class: 'lead' }, c.blurb),
       h('p', null, h('span', { class: 'pill' }, progress(c) + ' of ' + c.lessons.length + ' lessons complete')),
@@ -94,13 +94,15 @@
     const mark = M.btn('', () => { setDone(cid, lid, !isDone(cid, lid)); label(); sidebar(); }, 'ghost');
     const label = () => { mark.textContent = isDone(cid, lid) ? '✓ Completed (click to undo)' : 'Mark lesson complete'; };
     label();
-    page('',
+    // On ultrawide screens the practice column sits beside the lesson text (see .lcols in the stylesheet).
+    page('lessonpage' + (gens.length ? '' : ' norail'),
       h('div', { class: 'crumbs' }, h('a', { href: '#/' }, 'Learn'), ' / ', h('a', { href: '#/course/' + c.id }, c.title), ' / Lesson ' + (c.lessons.indexOf(l) + 1) + ' of ' + c.lessons.length),
-      h('h1', null, l.title), M.videos(c, l), body,
+      h('h1', null, l.title),
+      h('div', { class: 'lcols' }, h('div', { class: 'lmain' }, M.videos(c, l), body), h('aside', { class: 'lrail' },
       gens.length ? h('h2', null, 'Practice') : null,
       gens.length ? h('div', { 'data-practice': gens.join(','), 'data-title': 'Practice: ' + l.title }) : null,
       gens.length ? h('p', { class: 'sheetlinks' }, h('a', { class: 'btnlink', href: '#/test/lesson/' + cid + '/' + lid }, 'Quiz on this lesson'), ' ', h('a', { class: 'btnlink', href: '#/worksheet/' + cid + '/' + lid }, 'Worksheet'), ' ', h('a', { class: 'btnlink', href: '#/test/' + cid }, c.title + (M.sheets.examFor(c) ? ' final exam practice' : ' chapter test')), h('span', { class: 'hint' }, ' The quiz and the test ask about the theory as well as the problems.')) : null,
-      book.length ? h('p', { class: 'hint' }, 'Textbook pacing (Stewart, Calculus: Early Transcendentals): ', book.map((s, k) => [k ? ' · ' : '', h('a', { href: '#/worksheet/stewart/' + s[0] }, '§' + s[0] + ' ' + s[1])])) : null,
+      book.length ? h('p', { class: 'hint' }, 'Textbook pacing (Stewart, Calculus: Early Transcendentals): ', book.map((s, k) => [k ? ' · ' : '', h('a', { href: '#/worksheet/stewart/' + s[0] }, '§' + s[0] + ' ' + s[1])])) : null)),
       h('div', { class: 'lessonnav' },
         prev ? h('a', { class: 'btnlink', href: '#/lesson/' + prev[0].id + '/' + prev[1].id }, '← ' + prev[1].title) : h('span'),
         mark,
@@ -131,7 +133,7 @@
     document.title = c.title + ' — Math Ladder';
     const body = h('div', { class: 'widget' });
     const same = M.calcs.filter(x => x.cat === c.cat && x !== c);
-    page('', h('div', { class: 'crumbs' }, h('a', { href: '#/calculators' }, 'Calculators'), ' / ' + c.cat), h('h1', null, c.title), h('p', { class: 'lead' }, c.desc), body,
+    page('calcpage', h('div', { class: 'crumbs' }, h('a', { href: '#/calculators' }, 'Calculators'), ' / ' + c.cat), h('h1', null, c.title), h('p', { class: 'lead' }, c.desc), body,
       h('h3', null, 'More in ' + c.cat), h('p', null, same.map((x, i) => [i ? ' · ' : '', h('a', { href: '#/calc/' + x.id }, x.title)])));
     try { c.render(body); } catch (e) { body.textContent = 'This calculator failed to load: ' + e.message; }
   }
@@ -142,7 +144,7 @@
     const chips = h('p', null, [h('a', { href: '#/practice', class: 'pill', style: c ? 'background:var(--panel2);color:var(--text)' : '' }, 'Everything')].concat(
       M.courses.map(x => [' ', h('a', { href: '#/practice/' + x.id, class: 'pill', style: x === c ? '' : 'background:var(--panel2);color:var(--text)' }, x.title)])));
     const ids = c ? M.genList.filter(g => g.startsWith(c.prefix + '.')) : M.genList;
-    page('', h('h1', null, 'Practice'), h('p', { class: 'lead' }, 'Unlimited, randomly generated problems with instant checking. Pick a course or mix everything. You have solved ' + M.store.get('solved', 0) + ' problems on the first try so far.'), chips, q,
+    page('practicepage', h('h1', null, 'Practice'), h('p', { class: 'lead' }, 'Unlimited, randomly generated problems with instant checking. Pick a course or mix everything. You have solved ' + M.store.get('solved', 0) + ' problems on the first try so far.'), chips, q,
       h('h3', null, 'Skills in this set'), h('p', { class: 'hint' }, ids.map(i => M.gens[i].title).join(' · ')));
     M.quiz(q, ids, c ? c.title : 'Mixed practice');
   }
@@ -204,7 +206,7 @@
       else if (parts[0] === 'calculators') calcIndex();
       else if (parts[0] === 'calc') calcPage(parts[1]);
       else if (parts[0] === 'practice') practicePage(parts[1]);
-      else if (parts[0] === 'worksheets') page('', M.sheets.index(parts[1]));
+      else if (parts[0] === 'worksheets') page('wide', M.sheets.index(parts[1]));
       else if (parts[0] === 'test') { const s = M.exam.page(parts.slice(1)); s ? page('exampage', s) : notFound(); }
       else if (parts[0] === 'worksheet' || parts[0] === 'paper') { const s = M.sheets.page(parts[0] === 'paper' ? 'test' : 'worksheet', parts.slice(1)); s ? page('sheetpage', s) : notFound(); }
       else notFound();

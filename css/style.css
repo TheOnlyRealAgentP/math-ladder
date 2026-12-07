@@ -437,3 +437,62 @@ kbd { font: .78rem ui-monospace, Consolas, monospace; padding: 1px 6px; border: 
   a.btnlink { padding: .65rem 1rem; }
 }
 @media print { .calcdock, .exam .exside { display: none !important; } }
+
+/* ---------- ultrawide (2560 x 1080, 3440 x 1440 and up): use the width instead of leaving it empty ---------- */
+.shlist { columns: 4 280px; }
+@media (min-width: 1900px) {
+  .sidebar { width: 300px; }
+  .main { padding-inline: clamp(2rem, 3vw, 5rem); }
+  .page { max-width: 1250px; }
+  .page.wide { max-width: 2100px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+  .searchwrap { max-width: 560px; }
+  /* lesson: text on the left, practice beside it and always in view */
+  .page.lessonpage { max-width: 1950px; }
+  .page.lessonpage.norail { max-width: 1250px; }
+  .lessonpage:not(.norail) .lcols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(480px, 30vw, 640px); gap: 2.5rem; align-items: start; }
+  .lessonpage:not(.norail) .lrail { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding: 0 4px 1rem; }
+  .lrail > h2:first-child { margin-top: .2rem; }
+  .lrail .quiz { margin-top: .6rem; }
+  .lmain .vcard { flex-basis: 250px; }
+  /* keep lines of reading text a comfortable length; widgets and plots still use the full column */
+  .lessonpage .lesson > p, .lessonpage .lesson > ul, .lessonpage .lesson > ol, .lessonpage .lesson > .box { max-width: 100ch; }
+  /* course: lessons in two columns */
+  .page.coursepage { max-width: 1700px; }
+  .coursepage .lessonlist { columns: 2; column-gap: 1rem; }
+  .coursepage .lessonlist li { break-inside: avoid; }
+  .page.calcpage, .page.practicepage { max-width: 1400px; }
+  /* tests: wider question, roomier grid, review in two columns */
+  .page.exampage { max-width: 2100px; }
+  .exbody { grid-template-columns: minmax(0, 1fr) 400px; gap: 1.6rem; }
+  .exq { min-height: 420px; padding: 1.5rem 1.8rem; }
+  .exprompt { font-size: 1.25rem; }
+  .exopts2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exreview { columns: 2; column-gap: 1.2rem; }
+  .exreview .exrev { break-inside: avoid; margin-top: 0; }
+  .exreview .shobjhead { column-span: all; }
+  .exparts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+  /* worksheets on screen: two columns of problems (print keeps one) */
+  .page.sheetpage { max-width: 1800px; }
+  .sheet .probs { columns: 2; column-gap: 2.5rem; }
+  .sheet .probs .shobjhead { column-span: all; }
+  .keylist { columns: 4 260px; }
+}
+@media (min-width: 2500px) {
+  body { font-size: 17px; }
+  .sidebar { width: 330px; }
+  .page { max-width: 1400px; }
+  .page.wide { max-width: 2700px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .page.lessonpage { max-width: 2500px; }
+  .page.lessonpage.norail { max-width: 1400px; }
+  .lessonpage:not(.norail) .lcols { grid-template-columns: minmax(0, 1fr) clamp(560px, 28vw, 760px); gap: 3.5rem; }
+  .page.coursepage { max-width: 2200px; }
+  .coursepage .lessonlist { columns: 3; }
+  .page.exampage { max-width: 2700px; }
+  .exbody { grid-template-columns: minmax(0, 1fr) 460px; }
+  .exreview { columns: 3; }
+  .page.sheetpage { max-width: 2300px; }
+  .calcdock { width: 420px; }
+}
+@media print { .sheet .probs { columns: 1; } .page, .page.sheetpage { max-width: none; } }
