@@ -62,7 +62,7 @@
       };
       const fixed = !!spec.fixed, list = fixed ? spec.fixed() : null, count = fixed ? S.fixedItems(list, seed).length : 0;
       const start = () => {
-        const a = { route: spec.route, seed, n: fixed ? 0 : M.store.get(spec.nKey || 'testN', spec.nDef || 20), mix: M.store.get('mix', 'both'), limit: M.store.get('limit', 0), instant: M.store.get('instant', 'end') === 'now', start: Date.now(), i: 0, flags: [], checked: [], fixed: list, seen: !fixed && seed > 26 ? seenNow() : null };
+        const a = { route: spec.route, seed, n: fixed ? 0 : M.store.get(spec.nKey || 'testN', spec.nDef || 20), mix: spec.mix || M.store.get('mix', 'both'), limit: M.store.get('limit', 0), instant: M.store.get('instant', 'end') === 'now', start: Date.now(), i: 0, flags: [], checked: [], fixed: list, seen: !fixed && seed > 26 ? seenNow() : null };
         a.ans = itemsOf(a).map(() => null);
         M.store.set('exam', a); run(a);
       };
@@ -75,7 +75,7 @@
         h('div', { class: 'excard' },
           h('div', { class: 'exopts' },
             fixed ? null : pick(spec.nKey || 'testN', spec.nDef || 20, (spec.nOpts || [10, 20, 30]).map(v => [v, v + ' questions']), 'Length'),
-            fixed ? null : pick('mix', 'both', S.mixes, 'Questions'),
+            fixed || spec.mix ? null : pick('mix', 'both', S.mixes, 'Questions'),
             pick('limit', 0, limits, 'Timer'),
             pick('instant', 'end', [['end', 'Grade at the end'], ['now', 'Check each answer as I go']], 'Feedback')),
           h('p', null, M.btn('Start', start), ' ', h('a', { class: 'btnlink', href: spec.route.replace('#/test/', '#/paper/') + '/' + seed }, 'Printable version')),

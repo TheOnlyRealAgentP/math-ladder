@@ -20,33 +20,33 @@
       { n: 2, title: 'Limits and Derivatives', sections: [
         ['2.1', 'The Tangent and Velocity Problems', 'calculus1/derivative-definition', ['calc1.avgvel']],
         ['2.2', 'The Limit of a Function', 'calculus1/limits', ['calc1.onesided']],
-        ['2.3', 'Calculating Limits Using the Limit Laws', 'calculus1/limits', ['calc1.limit', 'calc1.limrat']],
+        ['2.3', 'Calculating Limits Using the Limit Laws', 'calculus1/limits', ['calc1.limit', 'calc1.limrat', 'calc1.limsub']],
         ['2.4', 'The Precise Definition of a Limit', 'calculus1/limits', ['calc1.epsdelta']],
-        ['2.5', 'Continuity', 'calculus1/limits', ['calc1.cont']],
+        ['2.5', 'Continuity', 'calculus1/limits', ['calc1.cont', 'calc1.contat', 'calc1.ivt']],
         ['2.6', 'Limits at Infinity; Horizontal Asymptotes', 'calculus1/limits', ['calc1.liminf', 'precalc.liminf']],
         ['2.7', 'Derivatives and Rates of Change', 'calculus1/derivative-definition', ['calc1.tangent', 'calc1.slopeat']],
         ['2.8', 'The Derivative as a Function', 'calculus1/derivative-definition', ['calc1.second']]] },
       { n: 3, title: 'Differentiation Rules', sections: [
         ['3.1', 'Derivatives of Polynomials and Exponential Functions', 'calculus1/derivative-rules', ['calc1.power']],
-        ['3.2', 'The Product and Quotient Rules', 'calculus1/derivative-rules', ['calc1.product']],
+        ['3.2', 'The Product and Quotient Rules', 'calculus1/derivative-rules', ['calc1.product', 'calc1.prodquot']],
         ['3.3', 'Derivatives of Trigonometric Functions', 'calculus1/derivative-rules', ['calc1.trigexp']],
-        ['3.4', 'The Chain Rule', 'calculus1/chain-rule', ['calc1.chain', 'calc1.chain2']],
-        ['3.5', 'Implicit Differentiation', 'calculus1/chain-rule', ['calc1.implicit']],
+        ['3.4', 'The Chain Rule', 'calculus1/chain-rule', ['calc1.chain', 'calc1.chain2', 'calc1.chainq']],
+        ['3.5', 'Implicit Differentiation', 'calculus1/chain-rule', ['calc1.implicit', 'calc1.implicit2']],
         ['3.6', 'Derivatives of Logarithmic and Inverse Trigonometric Functions', 'calculus1/chain-rule', ['calc1.logdiff']],
-        ['3.7', 'Rates of Change in the Natural and Social Sciences', 'calculus1/derivative-rules', ['calc1.motion']],
+        ['3.7', 'Rates of Change in the Natural and Social Sciences', 'calculus1/derivative-rules', ['calc1.motion', 'calc1.ratesci']],
         ['3.8', 'Exponential Growth and Decay', 'differential-equations/separable', ['de.growth', 'de.halflife', 'de.newton']],
-        ['3.9', 'Related Rates', 'calculus1/chain-rule', ['calc1.related']],
+        ['3.9', 'Related Rates', 'calculus1/chain-rule', ['calc1.related', 'calc1.ladder']],
         ['3.10', 'Linear Approximations and Differentials', 'calculus1/applications', ['calc1.linapprox']],
         ['3.11', 'Hyperbolic Functions', 'calculus1/derivative-rules', ['calc1.hyper']]] },
       { n: 4, title: 'Applications of Differentiation', sections: [
-        ['4.1', 'Maximum and Minimum Values', 'calculus1/applications', ['calc1.critical', 'calc1.absext']],
+        ['4.1', 'Maximum and Minimum Values', 'calculus1/applications', ['calc1.critical', 'calc1.absext', 'calc1.absext2']],
         ['4.2', 'The Mean Value Theorem', 'calculus1/applications', ['calc1.mvt']],
-        ['4.3', 'What Derivatives Tell Us about the Shape of a Graph', 'calculus1/applications', ['calc1.incdec', 'calc1.inflection']],
+        ['4.3', 'What Derivatives Tell Us about the Shape of a Graph', 'calculus1/applications', ['calc1.incdec', 'calc1.inflection', 'calc1.inflect2']],
         ['4.4', "Indeterminate Forms and l'Hospital's Rule", 'calculus1/applications', ['calc1.lhopital']],
-        ['4.5', 'Summary of Curve Sketching', 'calculus1/applications', ['calc1.slant']],
-        ['4.7', 'Optimization Problems', 'calculus1/applications', ['calc1.optim']],
+        ['4.5', 'Summary of Curve Sketching', 'calculus1/applications', ['calc1.slant', 'calc1.sketch']],
+        ['4.7', 'Optimization Problems', 'calculus1/applications', ['calc1.optim', 'calc1.revenue']],
         ['4.8', "Newton's Method", 'calculus1/applications', ['calc1.newton']],
-        ['4.9', 'Antiderivatives', 'calculus1/integrals', ['calc1.antider', 'calc1.antitrig']]] },
+        ['4.9', 'Antiderivatives', 'calculus1/integrals', ['calc1.antider', 'calc1.antitrig', 'calc1.antider2']]] },
       { n: 5, title: 'Integrals', sections: [
         ['5.1', 'The Area and Distance Problems', 'calculus1/integrals', ['calc1.riemann']],
         ['5.2', 'The Definite Integral', 'calculus1/integrals', ['calc1.defprop']],
@@ -147,7 +147,7 @@
     // How the chapters usually split across a three-semester sequence. "extra" chapters get a subject test
     // but stay off the final: Chapter 1 is review and Chapter 17 is left to a differential equations course.
     exams: [
-      { id: 'final1', course: 'calculus1', name: 'Calculus I', chapters: [2, 3, 4, 5], extra: [1] },
+      { id: 'final1', course: 'calculus1', name: 'Calculus I', chapters: [2, 3, 4, 5], extra: [1], written: 'final1w' },
       { id: 'final2', course: 'calculus2', name: 'Calculus II', chapters: [6, 7, 8, 9, 10, 11], extra: [] },
       { id: 'final3', course: 'calculus3', name: 'Calculus III', chapters: [12, 13, 14, 15, 16], extra: [17] }
     ]
@@ -209,7 +209,7 @@
   function sheet(spec, seed) {
     const isTest = spec.kind === 'test', nOpts = spec.nOpts || (isTest ? [10, 20, 30] : [8, 12, 20, 30]), nKey = spec.nKey || (isTest ? 'testN' : 'sheetN'), nDef = spec.nDef || (isTest ? 20 : 12);
     let n = M.store.get(nKey, nDef); if (!nOpts.includes(n)) n = nDef;
-    const mix = isTest ? M.store.get('mix', 'both') : 'problems', items = itemsFor(spec, n, seed, { mix }), rows = [];
+    const mix = spec.mix || (isTest ? M.store.get('mix', 'both') : 'problems'), items = itemsFor(spec, n, seed, { mix }), rows = [];
     const paperRoute = spec.route.replace('#/test/', '#/paper/'), go = s => { location.hash = paperRoute + '/' + s; };
     const field = (label, cls) => h('label', { class: 'shfield ' + (cls || '') }, h('span', null, label + ':'), h('input', { type: 'text', autocomplete: 'off', 'aria-label': label }));
 
@@ -266,7 +266,7 @@
       h('div', { class: 'shhead' }, field('Name', 'wide'), field('Date'), field('Instructor', 'wide'), field('Section')),
       h('div', { class: 'shsup' }, spec.sup), h('h1', null, spec.title),
       h('p', { class: 'shform' }, formName(seed) + ' · ' + rows.length + ' problems' + (isTest ? ' · Score: ______ / ' + rows.length : '')),
-      isTest ? h('p', { class: 'shdir' }, h('b', null, 'Directions: '), 'Show your work. Write each answer in the blank at the right. Give exact answers unless the problem says to round.')
+      isTest ? h('p', { class: 'shdir' }, h('b', null, 'Directions: '), 'Show your work. ' + (spec.mix ? 'Box your final answer, then write it in the blank at the right.' : 'Write each answer in the blank at the right.') + ' Give exact answers unless the problem says to round.')
         : h('div', { class: 'shobj' }, h('b', null, 'Learning Objectives'), h('ol', null, spec.groups.map(g => h('li', null, g.title)))),
       spec.note ? h('p', { class: 'shform' }, spec.note) : null,
       h('h2', null, isTest ? (spec.head || 'Test') : 'Practice Exercises'), body, key);
@@ -278,7 +278,7 @@
     };
     const sel = h('select', { 'aria-label': 'Number of problems' }, nOpts.map(v => { const o = h('option', { value: v }, v + ' problems'); o.selected = v === n; return o; }));
     sel.addEventListener('change', () => { M.store.set(nKey, +sel.value); M.route(); });
-    const mixSel = isTest && !spec.fixed ? h('select', { 'aria-label': 'Kinds of questions' }, mixes.map(([v, t]) => { const o = h('option', { value: v }, t); o.selected = v === mix; return o; })) : null;
+    const mixSel = isTest && !spec.fixed && !spec.mix ? h('select', { 'aria-label': 'Kinds of questions' }, mixes.map(([v, t]) => { const o = h('option', { value: v }, t); o.selected = v === mix; return o; })) : null;
     if (mixSel) mixSel.addEventListener('change', () => { M.store.set('mix', mixSel.value); M.route(); });
     const bar = h('div', { class: 'shbar noprint' },
       isTest ? h('p', { style: 'margin:0 0 .5rem' }, h('a', { class: 'btnlink', href: spec.route + '/' + seed }, '← Take this test on screen, one question at a time')) : null,
@@ -328,6 +328,7 @@
   const secRange = chs => 'Sections ' + chs[0].sections[0][0] + ' to ' + chs[chs.length - 1].sections.slice(-1)[0][0];
   const bookTest = n => {
     const ex = M.stewart.exams.find(x => x.id === String(n)); if (ex) return bookFinal(ex, '#/test/stewart/' + ex.id);
+    if (M.stewart.exams.some(x => x.written === String(n))) return writtenFinal(M.stewart.exams.find(x => x.written === String(n)));
     const ch = M.stewart.chapters.find(x => String(x.n) === String(n)); if (!ch) return null;
     const groups = ch.sections.map(s => ({ title: '§' + s[0] + ' ' + s[1], ids: live(s[3]), tags: [s[0]] })).filter(g => g.ids.length);
     return groups.length ? Object.assign({ kind: 'test', route: '#/test/stewart/' + ch.n, sup: 'Calculus · Chapter ' + ch.n + ' · ' + secRange([ch]), title: ch.title + ' Practice Test', head: 'Practice Test', note: 'Problem types follow the exercise sets of ' + M.stewart.book + ', Chapter ' + ch.n + '.', groups }, calcOpts) : null;
@@ -337,6 +338,27 @@
     chs.forEach(ch => ch.sections.forEach(s => { if (live(s[3]).length) groups.push({ title: '§' + s[0] + ' ' + s[1], ids: live(s[3]), tags: [s[0]], part: 'Chapter ' + ch.n + ': ' + ch.title }); }));
     return Object.assign({ kind: 'test', route, sup: ex.name + ' · Chapters ' + ex.chapters[0] + ' to ' + ex.chapters[ex.chapters.length - 1], title: ex.name + ' Final Exam Practice', head: 'Final Exam', note: 'Cumulative. Problem types follow the exercise sets of ' + M.stewart.book + ', ' + secRange(chs) + '.', groups }, calcOpts);
   }
+  // A final in the format of a written course exam: no multiple choice and no theory questions, one worked
+  // problem from each group, so the default length is 11. The groups follow the topics of the course quizzes
+  // (Sections 2.1 to 4.9) and stay under their chapter headings.
+  const writtenGroups = [
+    [2, '§2.1–2.4 Limits', ['calc1.limsub', 'calc1.limrat', 'calc1.limit', 'calc1.epsdelta']],
+    [2, '§2.5–2.6 Continuity and limits at infinity', ['calc1.ivt', 'precalc.liminf', 'calc1.contat', 'calc1.cont']],
+    [3, '§3.1–3.2 Derivative rules', ['calc1.prodquot', 'calc1.power', 'calc1.product', 'calc1.trigexp']],
+    [3, '§3.4 The Chain Rule', ['calc1.chainq', 'calc1.chain']],
+    [3, '§3.5–3.6 Implicit differentiation, logarithms and inverse trig', ['calc1.implicit2', 'calc1.logdiff', 'calc1.implicit']],
+    [3, '§3.7–3.8 Rates of change', ['calc1.ratesci', 'calc1.motion', 'de.growth']],
+    [3, '§3.9 Related rates', ['calc1.ladder', 'calc1.related']],
+    [4, '§4.1–4.2 Extreme values and the Mean Value Theorem', ['calc1.absext2', 'calc1.mvt', 'calc1.absext']],
+    [4, '§4.3–4.5 Concavity and curve sketching', ['calc1.inflect2', 'calc1.sketch', 'calc1.incdec']],
+    [4, '§4.7 Optimization', ['calc1.revenue', 'calc1.optim']],
+    [4, '§4.9 Antiderivatives', ['calc1.antider2', 'calc1.antider', 'calc1.antitrig']]];
+  function writtenFinal(ex) {
+    const groups = writtenGroups.map(([n, title, ids]) => ({ title, ids: live(ids).slice(-1).concat(live(ids).slice(0, -1)) /* Form A opens with the first type listed */, part: 'Chapter ' + n + ': ' + M.stewart.chapters.find(c => c.n === n).title })).filter(g => g.ids.length), N = groups.length;
+    return { kind: 'test', route: '#/test/stewart/' + ex.written, sup: ex.name + ' · Sections 2.1 to 4.9', title: ex.name + ' Final Exam: Written Format', head: 'Final Exam', mix: 'problems',
+      note: 'Problem solving only, with no multiple choice: ' + N + ' problems, one from each topic of the course quizzes. Work each problem on paper, box your final answer, then type it in to check it.',
+      groups, nOpts: [N, 2 * N, 3 * N], nDef: N, nKey: 'writtenN', back: ['#/worksheets/stewart', 'Calculus practice tests'] };
+  }
   const seedOf = s => { const v = parseInt(s, 10); return v >= 1 && v < 1e6 ? v : 1; };
 
   const forms = route => ['A', 'B', 'C'].map((f, i) => [i ? ' · ' : '', h('a', { href: route + '/' + (i + 1) }, 'Form ' + f)]);
@@ -345,6 +367,7 @@
   const examBlock = ex => [
     h('h3', null, ex.name),
     h('p', null, h('b', null, 'Final exam practice (Chapters ' + ex.chapters[0] + ' to ' + ex.chapters[ex.chapters.length - 1] + '): '), forms('#/test/stewart/' + ex.id)),
+    ex.written ? h('p', null, h('b', null, 'Written-format final (11 problems, no multiple choice): '), forms('#/test/stewart/' + ex.written)) : null,
     h('p', { style: 'margin-bottom:.2rem' }, h('b', null, 'Practice tests by subject:')),
     h('ul', { class: 'shlist' }, ex.chapters.concat(ex.extra).map(chLink))];
   const calcTests = () => [h('h2', null, 'Calculus practice tests'),

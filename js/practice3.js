@@ -220,9 +220,83 @@
       : { q: "Use Stokes' theorem to evaluate " + T('\\displaystyle\\oint_C \\mathbf F\\cdot d\\mathbf r') + ' for ' + T('\\mathbf F = ' + vec('z', 'x', 'y')) + ', where ' + T('C') + ' is the triangle with vertices ' + pt(s, 0, 0) + ', ' + pt(0, s, 0) + ' and ' + pt(0, 0, s) + ', counterclockwise seen from above.', a: 3 * s * s / 2, tol: 1e-7, show: T(ft(3 * s * s, 2)), sol: T('\\text{curl}\\,\\mathbf F = ' + vec(1, 1, 1)) + '. On the plane ' + T('x + y + z = ' + s) + ', ' + T('\\iint \\text{curl}\\,\\mathbf F\\cdot d\\mathbf S = 3\\cdot\\text{area of the shadow} = 3\\cdot' + ft(s * s, 2)) + '.' };
   });
 
+  // =================== CALCULUS I: written-exam problem types ===================
+  // The kinds of problems a Calculus I course sets on its quizzes for Sections 2.1 to 4.9, with fresh numbers.
+  G('calc1.limsub', 'Limits by substitution and the limit laws', () => {
+    const c = nz(-4, 4), a = nz(-5, 5), b = R(-9, 9), d = R(-9, 9), n = R(2, 6), m = R(1, 2 * n);
+    const lim = '\\displaystyle\\lim_{x\\to ' + c + '} ';
+    return pick([{ q: 'Find ' + T(lim + '(' + poly([a, b]) + ')') + '.', a: a * c + b, sol: 'A polynomial is continuous, so substitute ' + T('x = ' + c) + ': ' + T(a + '(' + c + ')' + (b ? ' ' + sg(b) : '') + ' = ' + (a * c + b)) },
+      { q: 'Use the limit laws to evaluate ' + T(lim + '(' + poly([a, b, d]) + ')') + '.', a: a * c * c + b * c + d, sol: 'Sum, difference and constant multiple laws: ' + T(a + '(' + c * c + ')' + (b ? ' ' + sg(b) + '(' + c + ')' : '') + (d ? ' ' + sg(d) : '') + ' = ' + (a * c * c + b * c + d)) },
+      { q: 'Find ' + T('\\displaystyle\\lim_{x\\to ' + (n * n - m) + '} \\sqrt{x + ' + m + '}') + '.', a: n, sol: 'Root law: ' + T('\\sqrt{' + (n * n - m) + ' + ' + m + '} = \\sqrt{' + n * n + '} = ' + n) }]);
+  });
+  G('calc1.contat', 'Continuity at a point', () => {
+    const n = R(2, 9), a = nz(-6, 6);
+    return pick([{ q: 'To decide whether ' + T('f(x) = \\sqrt{x}') + ' is continuous at ' + T('x = ' + n * n) + ', find ' + T('\\displaystyle\\lim_{x\\to ' + n * n + '} f(x)') + ' and ' + T('f(' + n * n + ')') + '. Enter the limit, then the value.', a: [n, n], sol: 'The limit equals the value of the function there, so ' + T('f') + ' is continuous at ' + T('x = ' + n * n) + '.' },
+      { q: 'Let ' + T('f(x) = \\dfrac{x^2 - ' + a * a + '}{x ' + sg(-a) + '}') + ' for ' + T('x \\ne ' + a) + ' and ' + T('f(' + a + ') = k') + '. For what value of ' + T('k') + ' is ' + T('f') + ' continuous at ' + T('x = ' + a) + '?', a: 2 * a, sol: 'Continuity needs ' + T('f(' + a + ') = \\displaystyle\\lim_{x\\to ' + a + '} f(x) = \\lim_{x\\to ' + a + '} (x ' + sg(a) + ') = ' + 2 * a) + '.' }]);
+  });
+  G('calc1.ivt', 'The Intermediate Value Theorem', () => {
+    const p = R(1, 4), n = R(-3, 2), f = x => x * x * x + p * x, k = R(f(n) + 1, f(n + 1) - 1);
+    return { q: 'The equation ' + T(poly([1, 0, p, -k]) + ' = 0') + ' has exactly one real solution. Use the Intermediate Value Theorem to find consecutive integers ' + T('n') + ' and ' + T('n + 1') + ' with the solution between them. Enter ' + T('n') + '.', a: n, sol: 'Let ' + T('f(x) = ' + poly([1, 0, p, -k])) + '. Then ' + T('f(' + n + ') = ' + (f(n) - k) + ' \\lt 0') + ' and ' + T('f(' + (n + 1) + ') = ' + (f(n + 1) - k) + ' \\gt 0') + '. A polynomial is continuous, so ' + T('f(c) = 0') + ' for some ' + T('c') + ' in ' + T('(' + n + ', ' + (n + 1) + ')') + '.' };
+  });
+  G('calc1.prodquot', 'Product and quotient rules with polynomials', () => {
+    const a = nz(-5, 5), b = R(2, 5), c = nz(-5, 5), k = R(1, 6), dx = "Enter the derivative, e.g. 9x^2 + 10x - 2 or (2x^2 - 6x - 2)/(2x - 3)^2.";
+    return pick([{ q: 'Use the Product Rule to differentiate ' + T('h(x) = (' + poly([1, a, 0]) + ')(' + poly([b, c]) + ')') + '.', a: '(' + 3 * b + ')*x^2+(' + 2 * (c + a * b) + ')*x+(' + a * c + ')', show: T(poly([3 * b, 2 * (c + a * b), a * c])), hint: dx, sol: T("h'(x) = (" + poly([2, a]) + ')(' + poly([b, c]) + ') + (' + poly([1, a, 0]) + ')(' + b + ')') },
+      { q: 'Use the Quotient Rule to differentiate ' + T('k(x) = ' + fr(poly([1, 0, k]), poly([b, c]))) + '.', a: '((' + b + ')*x^2+(' + 2 * c + ')*x-(' + b * k + '))/((' + b + ')*x+(' + c + '))^2', show: T(fr(poly([b, 2 * c, -b * k]), '(' + poly([b, c]) + ')^2')), hint: dx, sol: T("k'(x) = " + fr('(2x)(' + poly([b, c]) + ') - (' + poly([1, 0, k]) + ')(' + b + ')', '(' + poly([b, c]) + ')^2')) }]);
+  });
+  G('calc1.chainq', 'Chain rule with a polynomial inside', () => {
+    const a = R(2, 5), n = R(2, 4), b = R(1, 9), an = a * n, xp = n === 2 ? 'x' : 'x^{' + (n - 1) + '}', inT = a + 'x^{' + n + '} + ' + b, inE = a + '*x^' + n + '+' + b, hint = "Enter f'(x), e.g. -6x^2*sin(2x^3 + 1).";
+    return pick([{ q: 'Use the Chain Rule to differentiate ' + T('f(x) = \\cos(' + inT + ')') + '.', a: '-' + an + '*x^' + (n - 1) + '*sin(' + inE + ')', show: T('-' + an + xp + '\\sin(' + inT + ')'), hint, sol: T("f'(x) = -\\sin(" + inT + ')\\cdot ' + an + xp) },
+      { q: 'Use the Chain Rule to differentiate ' + T('f(x) = \\sin(' + inT + ')') + '.', a: an + '*x^' + (n - 1) + '*cos(' + inE + ')', show: T(an + xp + '\\cos(' + inT + ')'), hint, sol: T("f'(x) = \\cos(" + inT + ')\\cdot ' + an + xp) },
+      { q: 'Differentiate ' + T('g(x) = \\ln(' + a + 'x^2 + ' + b + ')') + '.', a: 2 * a + '*x/(' + a + '*x^2+' + b + ')', show: T(fr(2 * a + 'x', a + 'x^2 + ' + b)), hint: 'Enter an expression such as 10x/(5x^2 + 2).', sol: T("g'(x) = " + fr(1, a + 'x^2 + ' + b) + '\\cdot ' + 2 * a + 'x') },
+      { q: 'Differentiate ' + T('h(x) = \\tan^{-1}(x^{' + (n + 1) + '})') + '.', a: (n + 1) + '*x^' + n + '/(1+x^' + 2 * (n + 1) + ')', show: T(fr((n + 1) + 'x^{' + n + '}', '1 + x^{' + 2 * (n + 1) + '}')), hint: 'Enter an expression such as 3x^2/(1 + x^6).', sol: T("h'(x) = " + fr(1, '1 + (x^{' + (n + 1) + '})^2') + '\\cdot ' + (n + 1) + 'x^{' + n + '}') }]);
+  });
+  G('calc1.implicit2', 'Implicit differentiation on a curve', () => {
+    const [k, x0, y0] = pick([[6, 3, 3], [9, 2, 4], [9, 4, 2], [18, 4, 8], [18, 8, 4]]);
+    let x, y; do { x = nz(-4, 4); y = nz(-4, 4); } while (x + 2 * y === 0 || 2 * x + y === 0);
+    return Math.random() < .5 ? { q: 'Use implicit differentiation to find ' + T('\\dfrac{dy}{dx}') + ' for ' + T('x^3 + y^3 = ' + k + 'xy') + ', then evaluate it at the point ' + pt(x0, y0) + '.', a: (k * y0 - 3 * x0 * x0) / (3 * y0 * y0 - k * x0), show: T(ft(k * y0 - 3 * x0 * x0, 3 * y0 * y0 - k * x0)), hint: 'Enter the slope at the point as a number or fraction.', sol: T("3x^2 + 3y^2 y' = " + k + 'y + ' + k + "x\\,y'") + ', so ' + T("y' = " + fr(k + 'y - 3x^2', '3y^2 - ' + k + 'x')) + '.' }
+      : { q: 'Use implicit differentiation to find ' + T('\\dfrac{dy}{dx}') + ' for ' + T('x^2 + xy + y^2 = ' + (x * x + x * y + y * y)) + ', then evaluate it at the point ' + pt(x, y) + '.', a: -(2 * x + y) / (x + 2 * y), show: T(ft(-(2 * x + y), x + 2 * y)), hint: 'Enter the slope at the point as a number or fraction.', sol: T("2x + y + x\\,y' + 2y\\,y' = 0") + ', so ' + T("y' = -" + fr('2x + y', 'x + 2y')) + '.' };
+  });
+  G('calc1.ratesci', 'Rates of change in the sciences', () => {
+    const K = pick([5, 10, 20]), A = K * 100 * R(1, 5), m = R(1, 3), u = 5 * R(7, 14), v = 5 * R(4, 13), w = u === v ? v + 5 : v;
+    return pick([{ q: 'A population of bacteria is ' + T('P(t) = ' + A + 'e^{' + 1 / K + 't}') + ' after ' + T('t') + ' hours. Find the rate of change of the population at ' + T('t = ' + K * m) + '. Round to the nearest whole number.', a: A / K * Math.exp(m), tol: 0.6, show: T(A / K + 'e^{' + (m === 1 ? '' : m) + '} \\approx ' + Math.round(A / K * Math.exp(m))) + ' bacteria per hour', sol: T("P'(t) = " + A + '\\cdot ' + 1 / K + 'e^{' + 1 / K + 't} = ' + A / K + 'e^{' + 1 / K + 't}') + ', then substitute ' + T('t = ' + K * m) + '.' },
+      { q: 'Car A travels at ' + u + ' mph and car B at ' + w + ' mph, straight toward each other on the same road. At what rate, in mph, is the distance between them decreasing?', a: u + w, sol: 'They close the gap from both ends, so the rates add: ' + T(u + ' + ' + w + ' = ' + (u + w)) + ' mph.' },
+      { q: 'Car A travels at ' + u + ' mph and car B follows it on the same road in the same direction at ' + w + ' mph. At what rate, in mph, is the distance between them changing? Enter a positive number.', a: Math.abs(u - w), sol: 'Moving the same way, the rates subtract: ' + T('|' + u + ' - ' + w + '| = ' + Math.abs(u - w)) + ' mph.' }]);
+  });
+  G('calc1.ladder', 'Related rates: ladders and moving cars', () => {
+    const [a, b, c] = pick(triples), m = R(1, 2), v = R(1, 4), s = 5 * R(1, 3), hrs = R(1, 3), flip = Math.random() < .5, x = (flip ? b : a) * m, y = (flip ? a : b) * m;
+    return Math.random() < .65 ? { q: 'A ' + c * m + '-foot ladder leans against a wall. The top slides down the wall at ' + v + ' ft/s. How fast is the bottom moving away from the wall, in ft/s, when the top is ' + y + ' feet above the ground?', a: y * v / x, show: T(ft(y * v, x)) + ' ft/s', hint: 'Enter a number or fraction.', sol: T('x^2 + y^2 = ' + c * c * m * m) + ', so ' + T('2x\\dfrac{dx}{dt} + 2y\\dfrac{dy}{dt} = 0') + '. When ' + T('y = ' + y) + ', ' + T('x = ' + x) + ' and ' + T('\\dfrac{dy}{dt} = -' + v) + ': ' + T('\\dfrac{dx}{dt} = ' + fr(y + '\\cdot ' + v, x)) + '.' }
+      : { q: 'Two cars leave an intersection at the same time. One drives north at ' + a * s + ' mph and the other drives east at ' + b * s + ' mph. How fast is the distance between them increasing, in mph, ' + hrs + ' hour' + (hrs > 1 ? 's' : '') + ' later?', a: c * s, sol: 'After ' + hrs + ' h: ' + T('x = ' + b * s * hrs + ',\\; y = ' + a * s * hrs + ',\\; z = ' + c * s * hrs) + '. From ' + T('z^2 = x^2 + y^2') + ': ' + T('z\\dfrac{dz}{dt} = x\\dfrac{dx}{dt} + y\\dfrac{dy}{dt}') + ', so ' + T('\\dfrac{dz}{dt} = ' + fr(b * s * hrs + '\\cdot ' + b * s + ' + ' + a * s * hrs + '\\cdot ' + a * s, c * s * hrs) + ' = ' + c * s) + '.' };
+  });
+  G('calc1.absext2', 'Absolute maximum and minimum on a closed interval', () => {
+    const p = R(-1, 2), q = p + 2, d = R(-4, 6), lo = p - R(1, 2), hi = q + R(1, 2), cs = [1, -1.5 * (p + q), 3 * p * q, d], f = x => ((x + cs[1]) * x + cs[2]) * x + d, xs = [lo, p, q, hi];
+    return { q: 'Find the absolute minimum and absolute maximum values of ' + T('f(x) = ' + poly(cs)) + ' on ' + T('[' + lo + ', ' + hi + ']') + '. Enter the minimum, then the maximum.', a: [Math.min(...xs.map(f)), Math.max(...xs.map(f))], sol: T("f'(x) = " + poly([3, -3 * (p + q), 3 * p * q]) + ' = 3' + fx(p) + fx(q)) + ', so the critical numbers are ' + T('x = ' + p) + ' and ' + T('x = ' + q) + '. Compare with the endpoints: ' + xs.map(x => T('f(' + x + ') = ' + f(x))).join(', ') + '.' };
+  });
+  G('calc1.inflect2', 'Concavity of a quartic', () => {
+    const p = R(-3, 2), q = p + R(1, 4), cs = [1, -2 * (p + q), 6 * p * q, 0, 0], f = T('h(x) = ' + poly(cs)), d2 = T("h''(x) = " + poly([12, -12 * (p + q), 12 * p * q]) + ' = 12' + fx(p) + fx(q));
+    return pick([{ type: 'set', q: 'Find the x-coordinates of the inflection points of ' + f + '.', a: [p, q], hint: 'Enter both values, separated by a comma.', sol: d2 + ', which changes sign at ' + T('x = ' + p) + ' and ' + T('x = ' + q) + '.' },
+      { q: 'On what interval is ' + f + ' concave down? Enter the two endpoints, smaller first.', a: [p, q], show: T('(' + p + ', ' + q + ')'), sol: d2 + ', which is negative between ' + T(p) + ' and ' + T(q) + '. The graph is concave up everywhere else.' }]);
+  });
+  G('calc1.sketch', 'Key points for sketching a curve', () => {
+    const p = R(-3, 1), q = p + 2 * R(1, 2), d = R(-5, 5), cs = [2, -3 * (p + q), 6 * p * q, d], f = x => ((2 * x + cs[1]) * x + cs[2]) * x + d, fT = T('f(x) = ' + poly(cs)), d1 = T("f'(x) = 6" + fx(p) + fx(q));
+    return pick([{ q: 'To sketch the graph of ' + fT + ', find the x-coordinate of its local maximum, its local minimum and its inflection point. Enter them in that order.', a: [p, q, (p + q) / 2], sol: d1 + ' changes from positive to negative at ' + T('x = ' + p) + ' (local maximum) and from negative to positive at ' + T('x = ' + q) + ' (local minimum). ' + T("f''(x) = " + poly([12, -6 * (p + q)])) + ' is zero at ' + T('x = ' + (p + q) / 2) + ': concave down to the left, concave up to the right.' },
+      { q: 'To sketch the graph of ' + fT + ', find its local maximum value and its local minimum value. Enter the maximum, then the minimum.', a: [f(p), f(q)], sol: d1 + '. The local maximum is ' + T('f(' + p + ') = ' + f(p)) + ' and the local minimum is ' + T('f(' + q + ') = ' + f(q)) + '.' }]);
+  });
+  G('calc1.revenue', 'Optimization: maximum revenue', () => {
+    const N = 20 * R(8, 40), d = pick([5, 10]), m = pick([5, 10, 20]), u = R(2, 6), n0 = m * R(5, 15), P = 2 * d * u + d * n0 / m;
+    return pick([{ q: 'A store sells ' + T(N + ' - x') + ' monitors a month when the price is ' + T('x') + ' dollars each. What price maximizes the revenue?', a: N / 2, sol: T('R(x) = x(' + N + ' - x) = ' + N + 'x - x^2') + ', and ' + T("R'(x) = " + N + ' - 2x = 0') + ' at ' + T('x = ' + N / 2) + '. Since ' + T("R''(x) = -2 \\lt 0") + ', this is a maximum.' },
+      { q: 'A store sells ' + n0 + ' monitors a week at $' + P + ' each. Each $' + d + ' cut in the price sells ' + m + ' more monitors a week. What price, in dollars, maximizes the weekly revenue?', a: P - d * u, sol: 'With ' + T('n') + ' price cuts, ' + T('R(n) = (' + P + ' - ' + d + 'n)(' + n0 + ' + ' + m + 'n)') + '. ' + T("R'(n) = " + (P * m - d * n0) + ' - ' + 2 * d * m + 'n = 0') + ' at ' + T('n = ' + u) + ', so the price is ' + T(P + ' - ' + d * u + ' = ' + (P - d * u)) + ' dollars.' }]);
+  });
+  G('calc1.antider2', 'Antiderivatives of powers, roots and tangent', () => {
+    const a = R(1, 6), b = R(2, 6), k = 3 * R(1, 3);
+    return pick([{ type: 'antideriv', q: 'Find ' + T('\\displaystyle\\int \\left(' + fr(a, 'x^2') + ' + ' + k + '\\sqrt{x}\\right)dx') + '.', a: '-' + a + '/x+' + 2 * k / 3 + '*x^1.5', show: T('-' + fr(a, 'x') + ' + ' + 2 * k / 3 + 'x^{3/2} + C'), hint: 'Use x^(3/2). The + C is optional.', sol: 'Write it as ' + T(a + 'x^{-2} + ' + k + 'x^{1/2}') + ' and use the power rule on each term.' },
+      { type: 'antideriv', range: [0.2, 1.4], q: 'Find ' + T('\\displaystyle\\int \\left(' + fr(a, 'x') + ' - ' + b + '\\tan x\\right)dx') + '.', a: a + '*log(x)+' + b + '*log(cos(x))', show: T(co(a) + '\\ln|x| + ' + b + '\\ln|\\cos x| + C'), hint: 'Use ln(x) and ln(cos(x)). The + C is optional.', sol: T('\\displaystyle\\int \\tan x\\,dx = -\\ln|\\cos x| + C') },
+      { type: 'antideriv', q: 'Find ' + T('\\displaystyle\\int (' + co(a) + '\\sin x + ' + 2 * b + 'x)\\,dx') + '.', a: '-' + a + '*cos(x)+' + b + '*x^2', show: T('-' + co(a) + '\\cos x + ' + b + 'x^2 + C'), sol: T('\\displaystyle\\int \\sin x\\,dx = -\\cos x') + ' and the power rule.' },
+      { type: 'antideriv', q: 'Find ' + T('\\displaystyle\\int (' + co(a) + 'e^{x} - ' + b + '\\cos x)\\,dx') + '.', a: a + '*exp(x)-' + b + '*sin(x)', show: T(co(a) + 'e^{x} - ' + b + '\\sin x + C'), sol: T('\\displaystyle\\int e^x\\,dx = e^x') + ' and ' + T('\\displaystyle\\int \\cos x\\,dx = \\sin x') + '.' }]);
+  });
+
   // These also show up as practice on the lesson that teaches them.
   const add = {
-    'calculus1/limits': ['calc1.epsdelta'], 'calculus1/derivative-rules': ['calc1.motion', 'calc1.hyper'], 'calculus1/applications': ['calc1.incdec', 'calc1.slant'], 'calculus1/integrals': ['calc1.defprop', 'calc2.simpson'],
+    'calculus1/limits': ['calc1.epsdelta', 'calc1.limsub', 'calc1.contat', 'calc1.ivt'], 'calculus1/derivative-rules': ['calc1.motion', 'calc1.hyper', 'calc1.prodquot', 'calc1.ratesci'], 'calculus1/chain-rule': ['calc1.chainq', 'calc1.implicit2', 'calc1.ladder'], 'calculus1/applications': ['calc1.incdec', 'calc1.slant', 'calc1.absext2', 'calc1.inflect2', 'calc1.sketch', 'calc1.revenue'], 'calculus1/integrals': ['calc1.defprop', 'calc2.simpson', 'calc1.antider2'],
     'calculus2/applications': ['calc2.washer', 'calc2.surface', 'calc2.centroid', 'calc2.surplus', 'calc2.prob', 'calc2.paramlen'], 'calculus2/trig-partial': ['calc2.strategy'], 'calculus2/series': ['calc2.testseries'], 'calculus2/taylor': ['calc2.powerrep'],
     'calculus3/vectors-3d': ['calc3.quadric', 'calc3.veclim', 'calc3.vecint', 'calc3.curv', 'calc3.accel'], 'calculus3/partial-derivatives': ['calc3.level', 'calc3.lim2'], 'calculus3/multiple-integrals': ['calc3.mass', 'calc3.surfarea', 'calc3.cyl', 'calc3.jacobian'],
     'calculus3/vector-calculus': ['calc3.conserv', 'calc3.paramsurf', 'calc3.surfint', 'calc3.stokes'], 'precalculus/conics': ['calc2.conicpolar'], 'differential-equations/systems': ['calc2.predprey']
