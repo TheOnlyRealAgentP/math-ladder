@@ -600,3 +600,21 @@ body.graphing .backdrop:not([hidden]) { display: block; }
 }
 @media (min-width: 2500px) { .grow { grid-template-columns: 54px minmax(0, 1fr) 34px; } .gckp button { height: 40px; } }
 @media print { body.graphing .gcside, .gczoom { display: none !important; } .gc { display: block; height: 80vh; } .gcview { height: 100%; } }
+
+/* ---------- test aids: formula sheet and help for a question ---------- */
+.exside { max-height: calc(100dvh - 84px); overflow-y: auto; }
+.exfs .hint { margin: .15rem 0 .5rem; }
+.exfsbody { max-height: 44vh; overflow-y: auto; position: relative; }
+.exfs details { border-top: 1px solid var(--border); padding: .3rem 0; }
+.exfs summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.exfs details.cur > summary { color: var(--accent); }
+.exfs dl, .exhelp dl { margin: .4rem 0 0; }
+.exfs dt, .exhelp dt { font-weight: 700; font-size: .82rem; margin-top: .5rem; }
+.exfs dd, .exhelp dd { margin: .1rem 0 0; font-size: .9rem; line-height: 1.9; overflow-x: auto; overflow-y: hidden; }
+.exhelp { margin-top: 1rem; padding: .8rem 1rem; border: 1px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); }
+.exhelptabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.exhelp ol { margin: .7rem 0 .6rem; padding-left: 1.3rem; }
+.exhelp li { margin: .35rem 0; line-height: 1.7; }
+.exhelpsol { margin: .5rem 0; padding-top: .5rem; border-top: 1px solid var(--border); }
+.pill.slow { background: var(--warn-soft, var(--panel2)); color: var(--warn); }
+@media (max-width: 900px) { .exside { max-height: none; overflow: visible; } .exfsbody { max-height: 50vh; } }

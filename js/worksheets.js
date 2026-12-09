@@ -164,7 +164,7 @@
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Theory questions live in M.theory (theory.js, theory-calc.js), each tagged with a lesson or a textbook section.
   const theoryFor = tags => (tags && tags.length ? (M.theory || []).filter(t => tags.includes(t.tag)) : []);
-  const theoryItem = t => ({ type: 'mc', q: t.q, a: t.choices[0], choices: t.choices, order: t.tf ? ['True', 'False'] : shuf(t.choices), sol: t.why, theory: true, id: t.id });
+  const theoryItem = t => ({ type: 'mc', q: t.q, a: t.choices[0], choices: t.choices, order: t.tf ? ['True', 'False'] : shuf(t.choices), sol: t.why, theory: true, id: t.id, tag: t.tag });
   const problem = (id, seen) => {
     let p, tries = 0; do { p = M.gens[id].fn(); } while (seen.has(p.q) && ++tries < 25);
     seen.add(p.q); p.gid = id;
@@ -178,7 +178,11 @@
     const mix = (opts && opts.mix) || 'problems', stat = opts && opts.fresh && typeof opts.fresh === 'object' ? opts.fresh : null;
     return seeded(seed * 7919 + n, () => {
       const counts = groups.map(() => 0), seen = new Set(), per = groups.map(() => []);
-      for (let i = 0; i < n; i++) counts[(i + seed) % groups.length]++;
+      // Every chapter gets the same share of the questions whatever the length; a remainder goes to the chapters
+      // the form number points at. Inside a chapter the questions rotate through its sections.
+      const parts = []; groups.forEach((g, gi) => { const key = g.part || ''; let p = parts.find(x => x.key === key); if (!p) parts.push(p = { key, gis: [] }); p.gis.push(gi); });
+      const P = parts.length, base = Math.floor(n / P), rem = n % P;
+      parts.forEach((p, pi) => { const c = base + ((pi - seed % P + P) % P < rem ? 1 : 0); for (let i = 0; i < c; i++) counts[p.gis[(i + seed) % p.gis.length]]++; });
       const pools = groups.map(g => { const p = mix === 'problems' ? [] : shuf(theoryFor(g.tags)); if (stat) p.sort((a, b) => (stat[a.id] || 0) - (stat[b.id] || 0)); return p; });
       let short = 0;
       groups.forEach((g, gi) => {
@@ -309,8 +313,9 @@
     if (!ids.length) return null;
     return { kind: 'test', route: '#/test/lesson/' + cid + '/' + lid, sup: c.title, title: l.title + ' Quiz', head: 'Quiz', groups: [{ title: l.title, ids, tags: lessonTags(cid + '/' + lid) }], nOpts: [5, 10, 15, 20], nDef: 10, nKey: 'quizN', back: ['#/lesson/' + cid + '/' + lid, 'Lesson: ' + l.title] };
   };
-  // Questions answered wrong on earlier tests, most-missed first. A right answer later takes one miss off.
-  const missedList = () => { const st = M.store.get('qstat', {}), ids = Object.keys(st).filter(k => st[k][1] > 0).sort((a, b) => st[b][1] - st[a][1]); return { theory: ids.filter(k => k[0] !== 'g').slice(0, 30), gens: ids.filter(k => k[0] === 'g').map(k => k.slice(2)).slice(0, 30) }; };
+  // Questions answered wrong on earlier tests, or answered slowly or with help, worst first. Each entry of qstat is
+  // [times seen, misses, slow or helped]; a quick right answer later takes one off each count.
+  const missedList = () => { const st = M.store.get('qstat', {}), w = k => 2 * st[k][1] + (st[k][2] || 0), ids = Object.keys(st).filter(k => w(k) > 0).sort((a, b) => w(b) - w(a)); return { theory: ids.filter(k => k[0] !== 'g').slice(0, 30), gens: ids.filter(k => k[0] === 'g').map(k => k.slice(2)).slice(0, 30) }; };
   const fixedSpec = (route, title, fixed) => ({ kind: 'test', route, sup: 'Review', title, head: 'Review', fixed, groups: [{ title: 'Review' }], nOpts: [0], nDef: 0, nKey: 'fixedN', back: ['#/worksheets', 'Worksheets and tests'] });
   const courseTest = cid => {
     const ex = M.stewart.exams.find(x => x.course === cid); if (ex) return bookFinal(ex, '#/test/' + cid);
@@ -395,7 +400,7 @@
       const k = parts[0];
       if (k === 'stewart') return { spec: bookTest(parts[1]), seed: seedOf(parts[2]) };
       if (k === 'lesson') return { spec: lessonQuiz(parts[1], parts[2]), seed: seedOf(parts[3]) };
-      if (k === 'missed') return { spec: fixedSpec('#/test/missed', 'Questions I missed', missedList), seed: seedOf(parts[1]) };
+      if (k === 'missed') return { spec: fixedSpec('#/test/missed', 'Targeted practice: missed, slow or needed help', missedList), seed: seedOf(parts[1]) };
       if (k === 'drill') return { spec: fixedSpec('#/test/drill', 'Redo: missed on the last test', () => M.store.get('drill', {})), seed: seedOf(parts[1]) };
       return { spec: courseTest(k), seed: seedOf(parts[1]) };
     },
@@ -411,7 +416,7 @@
       document.title = 'Worksheets and tests — Math Ladder';
       const top = [h('h1', null, 'Worksheets and tests'),
         h('p', { class: 'lead' }, 'Every lesson has a worksheet and a quiz, and every course has a test. Tests ask about the theory as well as the problems. Take them on screen one question at a time, with a calculator and a timer if you want one, or print them with an answer key.'),
-        (() => { const m = missedList(), n = m.theory.length + m.gens.length; return n ? h('p', null, h('a', { class: 'btnlink', href: '#/test/missed' }, 'Review the ' + n + ' question' + (n === 1 ? '' : 's') + ' I have missed →')) : null; })()];
+        (() => { const m = missedList(), n = m.theory.length + m.gens.length; return n ? h('p', null, h('a', { class: 'btnlink', href: '#/test/missed' }, 'Targeted practice: ' + n + ' question' + (n === 1 ? '' : 's') + ' I missed, was slow on or needed help with →')) : null; })()];
       if (which === 'stewart') return top.concat([h('p', null, h('a', { href: '#/worksheets' }, '← All worksheets and tests'))], calcTests(), bookGuide());
       return top.concat(
         [h('p', null, h('a', { class: 'pill', href: '#/worksheets/stewart' }, 'Calculus practice tests and final exams (Stewart) →'))],

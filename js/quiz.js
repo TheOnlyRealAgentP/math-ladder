@@ -37,6 +37,9 @@
   const answered = v => v != null && String(v).trim() !== '';
   const grade = (p, v) => { if (!answered(v)) return null; if (p.type === 'mc') return p.order[v] === p.a; try { return !!M.checkAnswer(p, v); } catch (e) { return false; } };
   const statKey = p => (p.theory ? p.id : 'g:' + p.gid);
+  // Help and timing. A question is slow when it took over a minute and more than twice the median for the test.
+  const usedHelp = (a, k) => !!(a.help && a.help[k] && a.help[k].mode);
+  const slowOf = a => { const t = a.t || [], ts = t.filter(x => x > 0).sort((x, y) => x - y), cut = Math.max(60000, 2 * (ts.length ? ts[ts.length >> 1] : 0)); return k => (t[k] || 0) > cut; };
 
   function page(parts) {
     stop();
@@ -44,6 +47,7 @@
     if (!spec) return null;
     document.title = spec.title + ' — Math Ladder';
     const root = h('div', { class: 'exam' });
+    let clockIn = () => {};
     const saved = M.store.get('exam', null), mine = saved && saved.route === spec.route && saved.seed === seed;
     const crumbs = () => h('div', { class: 'crumbs' }, h('a', { href: '#/worksheets' }, 'Worksheets and tests'), spec.back ? [' / ', h('a', { href: spec.back[0] }, spec.back[1])] : null);
     const show = (...kids) => { root.innerHTML = ''; root.append(crumbs(), ...kids.filter(Boolean)); M.typeset(root); window.scrollTo(0, 0); };
@@ -62,7 +66,7 @@
       };
       const fixed = !!spec.fixed, list = fixed ? spec.fixed() : null, count = fixed ? S.fixedItems(list, seed).length : 0;
       const start = () => {
-        const a = { route: spec.route, seed, n: fixed ? 0 : M.store.get(spec.nKey || 'testN', spec.nDef || 20), mix: spec.mix || M.store.get('mix', 'both'), limit: M.store.get('limit', 0), instant: M.store.get('instant', 'end') === 'now', start: Date.now(), i: 0, flags: [], checked: [], fixed: list, seen: !fixed && seed > 26 ? seenNow() : null };
+        const a = { route: spec.route, seed, n: fixed ? 0 : M.store.get(spec.nKey || 'testN', spec.nDef || 20), mix: spec.mix || M.store.get('mix', 'both'), limit: M.store.get('limit', 0), instant: M.store.get('instant', 'end') === 'now', start: Date.now(), i: 0, flags: [], checked: [], aids: M.store.get('aids', 'on') === 'on', t: [], help: [], fixed: list, seen: !fixed && seed > 26 ? seenNow() : null };
         a.ans = itemsOf(a).map(() => null);
         M.store.set('exam', a); run(a);
       };
@@ -77,6 +81,7 @@
             fixed ? null : pick(spec.nKey || 'testN', spec.nDef || 20, (spec.nOpts || [10, 20, 30]).map(v => [v, v + ' questions']), 'Length'),
             fixed || spec.mix ? null : pick('mix', 'both', S.mixes, 'Questions'),
             pick('limit', 0, limits, 'Timer'),
+            pick('aids', 'on', [['on', 'Formula sheet and an “I’m stuck” button'], ['off', 'None, like the real exam']], 'Help'),
             pick('instant', 'end', [['end', 'Grade at the end'], ['now', 'Check each answer as I go']], 'Feedback')),
           h('p', null, M.btn('Start', start), ' ', h('a', { class: 'btnlink', href: spec.route.replace('#/test/', '#/paper/') + '/' + seed }, 'Printable version')),
           h('p', { class: 'hint' }, 'One question at a time. Keys: ', kbd('←'), ' ', kbd('→'), ' move, ', kbd('A'), '–', kbd('E'), ' choose, ', kbd('F'), ' flag, ', kbd('C'), ' calculator. Your place is saved if you leave.')),
@@ -90,6 +95,18 @@
       const items = itemsOf(a), N = items.length;
       if (!N || a.ans.length !== N) { M.store.set('exam', null); return intro(); }
       const save = () => M.store.set('exam', a);
+      // time spent with each question on screen (a single stretch counts for at most 10 minutes)
+      let shown = Date.now();
+      clockIn = () => { const now = Date.now(); a.t = a.t || []; a.t[a.i] = (a.t[a.i] || 0) + Math.min(now - shown, 600000); shown = now; };
+      a.help = a.help || [];
+      // the formula sheet: one block for each textbook section the test draws on
+      const F = a.aids && M.formulas, secs = items.map(it => (F ? F.help(it.p).sec : null)), fsBody = h('div', { class: 'exfsbody' }), secEls = {};
+      let lastCh = null;
+      (F ? F.sheetFor(secs.filter(Boolean)) : []).forEach(s => {
+        if (s.chapter !== lastCh) { lastCh = s.chapter; fsBody.append(h('div', { class: 'exgpart' }, s.chapter)); }
+        fsBody.append(secEls[s.sec] = h('details', null, h('summary', null, '§' + s.sec + ' ' + s.title), h('dl', null, s.items.map(it => [h('dt', null, it[0]), h('dd', { html: it[1] })]))));
+      });
+      const sheetCard = lastCh ? h('div', { class: 'excard exfs' }, h('b', null, 'Formulas and definitions'), h('div', { class: 'hint' }, 'The part for the current question opens by itself.'), fsBody) : null;
       const partOf = k => spec.groups[items[k].g] && spec.groups[items[k].g].part;
       const end = a.limit ? a.start + a.limit * 60000 : 0;
       const card = h('div', { class: 'excard exq' }), grid = h('div', { class: 'exgrid' }), time = h('div', { class: 'extime', role: 'timer' }), prog = h('div', { class: 'bar' }, h('i')), count = h('div', { class: 'excount' });
@@ -111,7 +128,7 @@
         if (end) { time.textContent = clock(end - now) + ' left'; time.classList.toggle('low', end - now < 300000); if (now >= end) finish(a, items); }
         else time.textContent = clock(now - a.start);
       };
-      const go = k => { a.i = Math.max(0, Math.min(N - 1, k)); save(); draw(); };
+      const go = k => { clockIn(); a.i = Math.max(0, Math.min(N - 1, k)); save(); draw(); };
       let submitBtn, armed = false;
       const submit = () => {
         const blank = N - a.ans.filter(answered).length;
@@ -142,12 +159,30 @@
           body = h('div', null, inp, h('div', { class: 'hint' }, p.hint || (kind === 'set' ? 'Separate the values with commas.' : kind === 'list' ? 'Enter the values in order, separated by commas.' : kind === 'num' ? 'A number, fraction or decimal.' : 'Type an expression, such as 3x^2 + 1.')));
           setTimeout(() => { if (!locked && window.innerWidth > 900 && document.activeElement !== inp && !(dock && !dock.hidden && dock.contains(document.activeElement))) inp.focus(); });
         }
+        // Stuck: A walks through the method one step at a time, B only names the rules and formulas.
+        const hp = F ? F.help(p) : null, hs = a.help[k] || {}, canGuide = hp && !p.theory && (hp.steps.length || p.sol), canRules = hp && hp.rules.length;
+        const setHelp = ch => { a.help[k] = Object.assign({}, a.help[k], ch); save(); draw(); };
+        const stuck = canGuide || canRules ? M.btn(hs.open ? 'Hide help' : 'I’m stuck', () => setHelp({ open: !hs.open }), 'ghost') : null;
+        const helpBox = h('div', { class: 'exhelp' }); helpBox.hidden = !(stuck && hs.open);
+        if (stuck && hs.open) {
+          const g = hs.g || 0, ns = hp.steps.length;
+          helpBox.append(h('div', { class: 'exhelptabs' },
+            canGuide ? M.btn('A · Guide me through it', () => setHelp({ mode: 'g', g: Math.max(g, 1) }), hs.mode === 'g' ? '' : 'ghost') : null,
+            canRules ? M.btn('B · Just the rules and formulas', () => setHelp({ mode: 'r' }), hs.mode === 'r' ? '' : 'ghost') : null));
+          if (hs.mode === 'r') helpBox.append(h('dl', null, hp.rules.map(r => [h('dt', null, r[0]), h('dd', { html: r[1] })])));
+          if (hs.mode === 'g') helpBox.append(
+            ns ? h('ol', null, hp.steps.slice(0, g).map(s => h('li', { html: s }))) : null,
+            g > ns && p.sol ? h('div', { class: 'exhelpsol', html: '<b>Worked for this problem:</b> ' + p.sol }) : null,
+            g < ns ? M.btn('Next step', () => setHelp({ g: g + 1 }), 'ghost') : g === ns && p.sol ? M.btn('Show it worked for this problem', () => setHelp({ g: g + 1 }), 'ghost') : null);
+          if (!hs.mode) helpBox.append(h('div', { class: 'hint' }, 'A shows the method one step at a time. B lists what you need and leaves the work to you. Questions you get help on go into your targeted practice.'));
+        }
+        Object.keys(secEls).forEach(s => { const el = secEls[s], cur = s === secs[k]; if (el._auto && !cur) { el.open = false; el._auto = false; } if (cur && !el.open) { el.open = true; el._auto = true; } el.classList.toggle('cur', cur); if (cur) fsBody.scrollTop = el.offsetTop - fsBody.offsetTop; });
         const check = a.instant && !locked ? M.btn('Check', () => { if (!answered(a.ans[k])) return; a.checked[k] = true; save(); draw(); }, 'ghost') : null;
         card.append(
           h('div', { class: 'exqhead' }, h('span', { class: 'exnum' }, 'Question ' + (k + 1) + ' of ' + N), part ? h('span', { class: 'pill' }, part) : null, h('span', { class: 'pill soft' }, p.theory ? 'Theory' : 'Problem'),
             h('button', { type: 'button', class: 'exflag' + (a.flags[k] ? ' on' : ''), 'aria-pressed': a.flags[k] ? 'true' : 'false', onclick: () => { a.flags[k] = !a.flags[k]; save(); draw(); } }, a.flags[k] ? '⚑ Flagged' : '⚐ Flag')),
-          h('div', { class: 'exprompt', html: p.q }), body, fb,
-          h('div', { class: 'exnav' }, M.btn('← Previous', () => go(k - 1), 'ghost' + (k === 0 ? ' off' : '')), check, k < N - 1 ? M.btn('Next →', () => go(k + 1)) : M.btn('Review and submit', submit)));
+          h('div', { class: 'exprompt', html: p.q }), body, fb, helpBox,
+          h('div', { class: 'exnav' }, M.btn('← Previous', () => go(k - 1), 'ghost' + (k === 0 ? ' off' : '')), stuck, check, k < N - 1 ? M.btn('Next →', () => go(k + 1)) : M.btn('Review and submit', submit)));
         if (locked) feedback();
         M.typeset(card); paint();
       }
@@ -166,13 +201,13 @@
       };
       document.addEventListener('keydown', key);
       const timer = setInterval(tick, 1000);
-      stop = () => { clearInterval(timer); document.removeEventListener('keydown', key); stop = () => {}; };
+      stop = () => { clockIn(); clockIn = () => {}; save(); clearInterval(timer); document.removeEventListener('keydown', key); stop = () => {}; };
       show(
         h('div', { class: 'exhead' }, h('div', null, h('div', { class: 'shsup' }, spec.sup), h('h1', null, spec.title)), time),
         h('div', { class: 'exbody' }, card,
           h('div', { class: 'exside' },
             h('div', { class: 'excard' }, count, prog, grid, h('p', { class: 'hint exlegend' }, 'Filled = answered · underlined = flagged · outlined = current')),
-            h('div', { class: 'exsidebtns' }, calcDock.button(), submitBtn, M.btn('Quit', () => { stop(); M.store.set('exam', null); intro(); }, 'ghost')))));
+            h('div', { class: 'exsidebtns' }, calcDock.button(), submitBtn, M.btn('Quit', () => { stop(); M.store.set('exam', null); intro(); }, 'ghost')), sheetCard)));
       draw(); tick();
     }
 
@@ -183,7 +218,8 @@
       if (!a.done) {
         // Seen and missed counts feed the missed-question review and put least-seen theory questions first.
         const st = M.store.get('qstat', {});
-        items.forEach((it, k) => { const id = statKey(it.p), s = st[id] || [0, 0]; s[0]++; s[1] = oks[k] ? Math.max(0, s[1] - 1) : s[1] + 1; st[id] = s; });
+        const slow = slowOf(a);
+        items.forEach((it, k) => { const id = statKey(it.p), s = st[id] || [0, 0], weak = slow(k) || usedHelp(a, k); s[0]++; s[1] = oks[k] ? Math.max(0, s[1] - 1) : s[1] + 1; s[2] = weak ? (s[2] || 0) + 1 : Math.max(0, (s[2] || 0) - 1); st[id] = s; });
         M.store.set('qstat', st);
         a.done = true; a.took = Date.now() - a.start; M.store.set('exam', a);
         const sc = M.store.get('scores', {}); sc[spec.route] = [oks.filter(Boolean).length, items.length]; M.store.set('scores', sc);
@@ -196,8 +232,10 @@
       const useParts = spec.groups.some(g => g.part), label = k => { const g = spec.groups[items[k].g]; return (useParts ? g.part : g.title) || ''; };
       const rows = []; items.forEach((it, k) => { const name = label(k); let r = rows.find(x => x.name === name); if (!r) rows.push(r = { name, right: 0, n: 0 }); r.n++; if (oks[k]) r.right++; });
       const th = items.filter(it => it.p.theory).length, thRight = items.filter((it, k) => it.p.theory && oks[k]).length;
-      const missed = items.filter((it, k) => !oks[k]).map(it => it.p);
-      const redo = () => { M.store.set('drill', { theory: missed.filter(p => p.theory).map(p => p.id), gens: [...new Set(missed.filter(p => !p.theory).map(p => p.gid))] }); M.store.set('exam', null); location.hash = '#/test/drill/' + newSeed(); };
+      const missed = items.filter((it, k) => !oks[k]).map(it => it.p), slow = slowOf(a);
+      // what to practice next: missed, slow, or answered with help
+      const target = items.filter((it, k) => !oks[k] || slow(k) || usedHelp(a, k)).map(it => it.p);
+      const redo = () => { M.store.set('drill', { theory: target.filter(p => p.theory).map(p => p.id), gens: [...new Set(target.filter(p => !p.theory).map(p => p.gid))] }); M.store.set('exam', null); location.hash = '#/test/drill/' + newSeed(); };
       const review = h('div', { class: 'exreview' });
       let lastPart = null;
       items.forEach((it, k) => {
@@ -205,7 +243,8 @@
         if (g.part && g.part !== lastPart) { lastPart = g.part; review.append(h('h3', { class: 'shobjhead' }, g.part)); }
         const yours = !answered(a.ans[k]) ? '<i>No answer</i>' : p.type === 'mc' ? '<b>' + letter(a.ans[k]) + '.</b> ' + p.order[a.ans[k]] : M.esc(String(a.ans[k]));
         review.append(h('div', { class: 'exrev ' + (ok ? 'ok' : ok === null ? 'skip' : 'no') },
-          h('div', { class: 'exqhead' }, h('span', { class: 'exnum' }, (ok ? '✓ ' : '✗ ') + (k + 1)), g.title && g.title !== 'Review' ? h('span', { class: 'pill soft' }, g.title) : null, h('span', { class: 'pill soft' }, p.theory ? 'Theory' : 'Problem')),
+          h('div', { class: 'exqhead' }, h('span', { class: 'exnum' }, (ok ? '✓ ' : '✗ ') + (k + 1)), g.title && g.title !== 'Review' ? h('span', { class: 'pill soft' }, g.title) : null, h('span', { class: 'pill soft' }, p.theory ? 'Theory' : 'Problem'),
+            (a.t || [])[k] ? h('span', { class: 'pill ' + (slow(k) ? 'slow' : 'soft') }, (slow(k) ? 'Slow · ' : '') + clock(a.t[k])) : null, usedHelp(a, k) ? h('span', { class: 'pill slow' }, 'Used help') : null),
           h('div', { class: 'exprompt', html: p.q }),
           h('div', { class: 'exyours', html: '<span>Your answer:</span> ' + yours }),
           ok ? null : h('div', { class: 'exright', html: '<span>Answer:</span> ' + S.keyHTML(p) }),
@@ -219,7 +258,7 @@
           h('div', null, h('b', null, right + ' of ' + N + ' correct'), blank ? ' · ' + blank + ' not answered' : '', h('div', { class: 'hint' }, 'Time: ' + clock(a.took || 0) + (th && th < N ? ' · Theory ' + thRight + ' of ' + th + ' · Problems ' + (right - thRight) + ' of ' + (N - th) : '')))),
         rows.length > 1 ? h('div', { class: 'excard' }, h('b', null, useParts ? 'By chapter' : 'By topic'),
           h('div', { class: 'exparts' }, rows.map(r => h('div', { class: 'expart' }, h('span', null, r.name), h('span', { class: 'bar' }, h('i', { style: 'width:' + 100 * r.right / r.n + '%' })), h('span', { class: 'exfrac' }, r.right + ' / ' + r.n))))) : null,
-        h('p', { class: 'exactions' }, missed.length ? M.btn('Redo the ' + missed.length + ' I missed', redo) : h('span', { class: 'pill' }, 'Nothing missed.'), ' ', only, ' ',
+        h('p', { class: 'exactions' }, target.length ? M.btn(target.length === missed.length ? 'Redo the ' + missed.length + ' I missed' : 'Targeted practice: the ' + target.length + ' I missed, was slow on or got help with', redo) : h('span', { class: 'pill' }, 'Nothing missed.'), ' ', only, ' ',
           spec.fixed ? null : M.btn('New random version', () => { M.store.set('exam', null); location.hash = spec.route + '/' + newSeed(); }, 'ghost'), ' ',
           M.btn('Take it again', () => { M.store.set('exam', null); intro(); }, 'ghost')),
         h('h2', null, 'Review'), review);
