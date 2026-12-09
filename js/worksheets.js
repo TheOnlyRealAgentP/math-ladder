@@ -254,7 +254,7 @@
         else if (r.inp.value.trim()) { try { ok = !!M.checkAnswer(r.p, r.inp.value); } catch (e) { ok = false; } }
         if (ok) right++; if (ok === null) blank++;
         r.el.classList.toggle('ok', ok === true); r.el.classList.toggle('no', ok === false); r.el.classList.toggle('skip', ok === null);
-        r.reveal.innerHTML = ok ? '' : '<b>Answer:</b> ' + keyHTML(r.p) + (r.p.sol ? '<div>' + r.p.sol + '</div>' : '');
+        r.reveal.innerHTML = ok ? '' : '<b>Answer:</b> ' + keyHTML(r.p) + M.formulas.explain(r.p);
         M.typeset(r.reveal);
       });
       score.hidden = false;

@@ -143,7 +143,7 @@
         const feedback = () => {
           const ok = grade(p, a.ans[k]);
           fb.className = 'exfb ' + (ok ? 'ok' : 'no');
-          fb.innerHTML = (ok ? '<b>Correct.</b> ' : '<b>Not quite.</b> Answer: ' + S.keyHTML(p) + ' ') + (p.sol ? '<div>' + p.sol + '</div>' : '');
+          fb.innerHTML = ok ? '<b>Correct.</b> ' + (p.sol ? '<div>' + p.sol + '</div>' : '') : '<b>Not quite.</b> Answer: ' + S.keyHTML(p) + ' ' + M.formulas.explain(p);
           M.typeset(fb);
         };
         let body;
@@ -248,7 +248,7 @@
           h('div', { class: 'exprompt', html: p.q }),
           h('div', { class: 'exyours', html: '<span>Your answer:</span> ' + yours }),
           ok ? null : h('div', { class: 'exright', html: '<span>Answer:</span> ' + S.keyHTML(p) }),
-          p.sol ? h('div', { class: 'exwhy', html: p.sol }) : null));
+          ok ? (p.sol ? h('div', { class: 'exwhy', html: p.sol }) : null) : h('div', { class: 'exwhy', html: M.formulas.explain(p) })));
       });
       const only = M.btn('Show only missed', () => { const on = review.classList.toggle('onlymissed'); only.textContent = on ? 'Show all' : 'Show only missed'; }, 'ghost');
       show(

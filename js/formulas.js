@@ -162,6 +162,12 @@
     help(p) {
       const hp = !p.theory && H[p.gid], sec = p.theory ? (order().includes(p.tag) ? p.tag : null) : secOf(p.gid);
       return { sec, rules: hp ? list(hp[0]) : list(sheet[sec]), steps: hp ? hp[1] : [] };
+    },
+    // Shown under a wrong answer: the method step by step, then this problem worked.
+    explain(p) {
+      const steps = p.theory ? [] : M.formulas.help(p).steps;
+      if (!steps.length) return p.sol ? '<div>' + p.sol + '</div>' : '';
+      return '<div class="exhow"><b>Step by step</b><ol>' + steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' + (p.sol ? '<b>Worked example: this problem</b><div>' + p.sol + '</div>' : '') + '</div>';
     }
   };
 })();

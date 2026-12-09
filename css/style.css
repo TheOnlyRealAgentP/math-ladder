@@ -618,3 +618,6 @@ body.graphing .backdrop:not([hidden]) { display: block; }
 .exhelpsol { margin: .5rem 0; padding-top: .5rem; border-top: 1px solid var(--border); }
 .pill.slow { background: var(--warn-soft, var(--panel2)); color: var(--warn); }
 @media (max-width: 900px) { .exside { max-height: none; overflow: visible; } .exfsbody { max-height: 50vh; } }
+.exhow { margin-top: .6rem; color: var(--text); }
+.exhow ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+.exhow li { margin: .3rem 0; line-height: 1.7; }

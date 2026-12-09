@@ -86,7 +86,7 @@
     };
     const showSol = ok => {
       fb.className = 'fb ' + (ok ? 'ok' : 'sol');
-      fb.innerHTML = (ok ? '<b>Correct!</b> ' : '<b>Answer:</b> ') + (ok && !p.sol ? '' : answerHTML(p)) + (p.sol ? '<div>' + p.sol + '</div>' : '');
+      fb.innerHTML = (ok ? '<b>Correct!</b> ' : '<b>Answer:</b> ') + (ok && !p.sol ? '' : answerHTML(p)) + (ok || !M.formulas ? (p.sol ? '<div>' + p.sol + '</div>' : '') : M.formulas.explain(p));
       M.typeset(fb); nextBtn.focus();
     };
     const nextBtn = M.btn('Next problem →', () => next());
@@ -99,7 +99,7 @@
     };
     function next() {
       let id; do { id = pick(ids); } while (ids.length > 1 && id === lastId);
-      lastId = id; p = M.gens[id].fn(); firstTry = true; solved = false;
+      lastId = id; p = M.gens[id].fn(); p.gid = id; firstTry = true; solved = false;
       q.innerHTML = p.q; M.typeset(q); fb.className = ''; fb.innerHTML = ''; ans.innerHTML = '';
       const give = M.btn('Show solution', () => { firstTry = false; finish(false); showSol(false); }, 'ghost');
       if (p.type === 'mc') {
