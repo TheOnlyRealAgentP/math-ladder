@@ -26,7 +26,47 @@
 
   // ---------- answer checking ----------
   const close = (u, a, tol) => Math.abs(u - a) <= (tol != null ? tol : 1e-6 * Math.max(1, Math.abs(a)));
-  const parseList = s => s.replace(/[()\[\]<>⟨⟩]/g, '').split(/[,;]/).map(t => t.replace(/^\s*[a-zA-Z]\s*=/, '')).filter(t => t.trim() !== '').map(M.num);
+  // Split a typed list at its top-level commas. Brackets around the whole list, or around groups of values
+  // such as (1, 2), (3, 4), are dropped; brackets inside a value, such as sqrt(2), are kept.
+  const OPEN = '([', CLOSE = ')]', PAIR = { '(': ')', '[': ']', '<': '>', '⟨': '⟩' };
+  const splitTop = s => {
+    s = s.trim();
+    if (s.length > 1 && PAIR[s[0]] === s[s.length - 1]) {
+      let d = 0, whole = true;
+      for (let i = 0; i < s.length - 1 && whole; i++) { if (OPEN.includes(s[i])) d++; else if (CLOSE.includes(s[i])) d--; if (d === 0 && OPEN.includes(s[0])) whole = false; }
+      if (whole) s = s.slice(1, -1);
+    }
+    const out = []; let d = 0, cur = '';
+    for (const ch of s) { if (OPEN.includes(ch)) d++; else if (CLOSE.includes(ch)) d--; if ((ch === ',' || ch === ';') && d <= 0) { out.push(cur); cur = ''; } else cur += ch; }
+    out.push(cur);
+    return [].concat(...out.filter(t => t.trim() !== '').map(t => (/^\s*[(\[<⟨].*[,;]/.test(t) ? splitTop(t) : [t])));
+  };
+  const listParts = s => splitTop(s).map(t => t.replace(/^\s*[a-zA-Z]\s*=/, '')).filter(t => t.trim() !== '');
+  const parseList = s => listParts(s).map(M.num);
+
+  // ---------- preview of a typed answer ----------
+  // Shows the answer box's contents as typeset math on every keystroke, so a slip such as 1/2x or a missing
+  // bracket is visible before the answer is checked.
+  const texOf = s => {
+    let tail = '';
+    const c = s.match(/\+\s*[cC]\s*$/); if (c) { s = s.slice(0, c.index); tail = ' + C'; }
+    return math.parse(M.prep(s)).toTex({ parenthesis: 'auto', implicit: 'hide' }).replace(/\\log\\left\(/g, '\\ln\\left(').replace(/\\exp\\left\((.*?)\\right\)/g, 'e^{$1}') + tail;
+  };
+  M.preview = function (inp, kind) {
+    const el = h('div', { class: 'mprev noprint', 'aria-live': 'polite' });
+    const upd = () => {
+      const v = inp.value;
+      el.hidden = !v.trim(); if (el.hidden) return;
+      const isList = kind === 'list' || kind === 'set';
+      if (!isList && kind !== 'complex' && /(^|[^<>!=])=(?!=)/.test(v)) { el.className = 'mprev noprint wait'; el.textContent = 'Type only the answer, without the “y =” or “f\'(x) =” in front.'; return; }
+      try {
+        const tex = isList ? listParts(v).map(texOf).join(',\\;\\;') : texOf(v);
+        el.className = 'mprev noprint'; el.innerHTML = '<span>Reads as</span> ' + M.texHTML(tex);
+      } catch (e) { el.className = 'mprev noprint wait'; el.textContent = 'Not complete yet: check for a missing number or bracket.'; }
+    };
+    inp.addEventListener('input', upd); upd();
+    return el;
+  };
   function exprEq(user, ref, p, upToConst) {
     const vars = p.vars || ['x'], range = p.range || [0.4, 2.2];
     const fu = M.fn(user, vars), fr = M.fn(ref, vars);
@@ -113,7 +153,7 @@
         const type = p.type || (Array.isArray(p.a) ? 'list' : typeof p.a === 'number' ? 'num' : 'expr');
         const inp = h('input', { type: 'text', placeholder: 'Your answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Your answer' });
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') { solved ? next() : submit(inp.value); } });
-        ans.append(h('div', { class: 'ansrow' }, inp, M.btn('Check', () => submit(inp.value)), give, nextBtn), h('div', { class: 'hint' }, p.hint || hints[type] || ''));
+        ans.append(h('div', { class: 'ansrow' }, inp, M.btn('Check', () => submit(inp.value)), give, nextBtn), M.preview(inp, type), h('div', { class: 'hint' }, p.hint || hints[type] || ''));
       }
       upd();
     }

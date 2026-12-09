@@ -39,6 +39,8 @@
   const statKey = p => (p.theory ? p.id : 'g:' + p.gid);
   // Help and timing. A question is slow when it took over a minute and more than twice the median for the test.
   const usedHelp = (a, k) => !!(a.help && a.help[k] && a.help[k].mode);
+  const secondTry = (a, k) => !!(a.tries && a.tries[k]);
+  const leaned = (a, k) => usedHelp(a, k) || secondTry(a, k);
   const slowOf = a => { const t = a.t || [], ts = t.filter(x => x > 0).sort((x, y) => x - y), cut = Math.max(60000, 2 * (ts.length ? ts[ts.length >> 1] : 0)); return k => (t[k] || 0) > cut; };
 
   function page(parts) {
@@ -82,7 +84,7 @@
             fixed || spec.mix ? null : pick('mix', 'both', S.mixes, 'Questions'),
             pick('limit', 0, limits, 'Timer'),
             pick('aids', 'on', [['on', 'Formula sheet and an “I’m stuck” button'], ['off', 'None, like the real exam']], 'Help'),
-            pick('instant', 'end', [['end', 'Grade at the end'], ['now', 'Check each answer as I go']], 'Feedback')),
+            pick('instant', 'end', [['end', 'Grade at the end'], ['now', 'Check as I go, with a second try']], 'Feedback')),
           h('p', null, M.btn('Start', start), ' ', h('a', { class: 'btnlink', href: spec.route.replace('#/test/', '#/paper/') + '/' + seed }, 'Printable version')),
           h('p', { class: 'hint' }, 'One question at a time. Keys: ', kbd('←'), ' ', kbd('→'), ' move, ', kbd('A'), '–', kbd('E'), ' choose, ', kbd('F'), ' flag, ', kbd('C'), ' calculator. Your place is saved if you leave.')),
         fixed ? null : h('p', { class: 'exforms' }, h('b', null, 'Other versions: '), seed > 1 && seed <= 26 ? [h('a', { href: spec.route + '/' + (seed - 1) }, S.formName(seed - 1)), ' · '] : null, seed < 26 ? [h('a', { href: spec.route + '/' + (seed + 1) }, S.formName(seed + 1)), ' · '] : null,
@@ -135,6 +137,16 @@
         if (blank && !armed) { armed = true; submitBtn.textContent = 'Submit with ' + blank + ' unanswered?'; submitBtn.classList.add('warn'); return; }
         finish(a, items);
       };
+      // Checking as you go: a wrong first answer gets one more try before the answer is shown. True/false
+      // questions get one try, and checking the same wrong answer twice does not use up the second.
+      const doCheck = () => {
+        const k = a.i, p = items[k].p;
+        if (a.checked[k] || !answered(a.ans[k])) return;
+        a.tries = a.tries || [];
+        if (a.tries[k] && a.tries[k][0] === a.ans[k]) return;
+        if (grade(p, a.ans[k]) || a.tries[k] || (p.type === 'mc' && p.order.length < 3)) a.checked[k] = true; else a.tries[k] = [a.ans[k]];
+        save(); draw();
+      };
       function draw() {
         const k = a.i, p = items[k].p, locked = !!a.checked[k], part = partOf(k);
         armed = false; if (submitBtn) { submitBtn.textContent = 'Submit test'; submitBtn.classList.remove('warn'); }
@@ -156,7 +168,7 @@
           const kind = S.typeOf(p), inp = h('input', { type: 'text', class: 'exinput', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Your answer', 'aria-label': 'Your answer', value: a.ans[k] || '' });
           if (locked) inp.disabled = true;
           inp.addEventListener('input', () => { a.ans[k] = inp.value; save(); paint(); });
-          body = h('div', null, inp, h('div', { class: 'hint' }, p.hint || (kind === 'set' ? 'Separate the values with commas.' : kind === 'list' ? 'Enter the values in order, separated by commas.' : kind === 'num' ? 'A number, fraction or decimal.' : 'Type an expression, such as 3x^2 + 1.')));
+          body = h('div', null, inp, M.preview(inp, kind), h('div', { class: 'hint' }, p.hint || (kind === 'set' ? 'Separate the values with commas.' : kind === 'list' ? 'Enter the values in order, separated by commas.' : kind === 'num' ? 'A number, fraction or decimal.' : 'Type an expression, such as 3x^2 + 1.')));
           setTimeout(() => { if (!locked && window.innerWidth > 900 && document.activeElement !== inp && !(dock && !dock.hidden && dock.contains(document.activeElement))) inp.focus(); });
         }
         // Stuck: A walks through the method one step at a time, B only names the rules and formulas.
@@ -177,13 +189,14 @@
           if (!hs.mode) helpBox.append(h('div', { class: 'hint' }, 'A shows the method one step at a time. B lists what you need and leaves the work to you. Questions you get help on go into your targeted practice.'));
         }
         Object.keys(secEls).forEach(s => { const el = secEls[s], cur = s === secs[k]; if (el._auto && !cur) { el.open = false; el._auto = false; } if (cur && !el.open) { el.open = true; el._auto = true; } el.classList.toggle('cur', cur); if (cur) fsBody.scrollTop = el.offsetTop - fsBody.offsetTop; });
-        const check = a.instant && !locked ? M.btn('Check', () => { if (!answered(a.ans[k])) return; a.checked[k] = true; save(); draw(); }, 'ghost') : null;
+        const check = a.instant && !locked ? M.btn(secondTry(a, k) ? 'Check again' : 'Check', doCheck, 'ghost') : null;
         card.append(
           h('div', { class: 'exqhead' }, h('span', { class: 'exnum' }, 'Question ' + (k + 1) + ' of ' + N), part ? h('span', { class: 'pill' }, part) : null, h('span', { class: 'pill soft' }, p.theory ? 'Theory' : 'Problem'),
             h('button', { type: 'button', class: 'exflag' + (a.flags[k] ? ' on' : ''), 'aria-pressed': a.flags[k] ? 'true' : 'false', onclick: () => { a.flags[k] = !a.flags[k]; save(); draw(); } }, a.flags[k] ? '⚑ Flagged' : '⚐ Flag')),
           h('div', { class: 'exprompt', html: p.q }), body, fb, helpBox,
           h('div', { class: 'exnav' }, M.btn('← Previous', () => go(k - 1), 'ghost' + (k === 0 ? ' off' : '')), stuck, check, k < N - 1 ? M.btn('Next →', () => go(k + 1)) : M.btn('Review and submit', submit)));
         if (locked) feedback();
+        else if (secondTry(a, k)) { fb.className = 'exfb no'; fb.innerHTML = '<b>Not quite.</b> You have one more try. Change your answer and check again' + (stuck ? ', or press “I’m stuck” for help first.' : '.'); }
         M.typeset(card); paint();
       }
       submitBtn = M.btn('Submit test', submit, 'ghost');
@@ -191,7 +204,7 @@
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName), inDock = dock && dock.contains(e.target);
         if (inDock) return;
-        if (typing) { if (e.key === 'Enter' && e.target.classList.contains('exinput')) { e.preventDefault(); if (a.instant && !a.checked[a.i] && answered(a.ans[a.i])) { a.checked[a.i] = true; save(); draw(); } else if (a.i < N - 1) go(a.i + 1); } return; }
+        if (typing) { if (e.key === 'Enter' && e.target.classList.contains('exinput')) { e.preventDefault(); if (a.instant && !a.checked[a.i] && answered(a.ans[a.i])) doCheck(); else if (a.i < N - 1) go(a.i + 1); } return; }
         const p = items[a.i].p, c = e.key.toLowerCase();
         if (e.key === 'ArrowRight') go(a.i + 1);
         else if (e.key === 'ArrowLeft') go(a.i - 1);
@@ -219,7 +232,7 @@
         // Seen and missed counts feed the missed-question review and put least-seen theory questions first.
         const st = M.store.get('qstat', {});
         const slow = slowOf(a);
-        items.forEach((it, k) => { const id = statKey(it.p), s = st[id] || [0, 0], weak = slow(k) || usedHelp(a, k); s[0]++; s[1] = oks[k] ? Math.max(0, s[1] - 1) : s[1] + 1; s[2] = weak ? (s[2] || 0) + 1 : Math.max(0, (s[2] || 0) - 1); st[id] = s; });
+        items.forEach((it, k) => { const id = statKey(it.p), s = st[id] || [0, 0], weak = slow(k) || leaned(a, k); s[0]++; s[1] = oks[k] ? Math.max(0, s[1] - 1) : s[1] + 1; s[2] = weak ? (s[2] || 0) + 1 : Math.max(0, (s[2] || 0) - 1); st[id] = s; });
         M.store.set('qstat', st);
         a.done = true; a.took = Date.now() - a.start; M.store.set('exam', a);
         const sc = M.store.get('scores', {}); sc[spec.route] = [oks.filter(Boolean).length, items.length]; M.store.set('scores', sc);
@@ -234,7 +247,7 @@
       const th = items.filter(it => it.p.theory).length, thRight = items.filter((it, k) => it.p.theory && oks[k]).length;
       const missed = items.filter((it, k) => !oks[k]).map(it => it.p), slow = slowOf(a);
       // what to practice next: missed, slow, or answered with help
-      const target = items.filter((it, k) => !oks[k] || slow(k) || usedHelp(a, k)).map(it => it.p);
+      const target = items.filter((it, k) => !oks[k] || slow(k) || leaned(a, k)).map(it => it.p);
       const redo = () => { M.store.set('drill', { theory: target.filter(p => p.theory).map(p => p.id), gens: [...new Set(target.filter(p => !p.theory).map(p => p.gid))] }); M.store.set('exam', null); location.hash = '#/test/drill/' + newSeed(); };
       const review = h('div', { class: 'exreview' });
       let lastPart = null;
@@ -244,7 +257,7 @@
         const yours = !answered(a.ans[k]) ? '<i>No answer</i>' : p.type === 'mc' ? '<b>' + letter(a.ans[k]) + '.</b> ' + p.order[a.ans[k]] : M.esc(String(a.ans[k]));
         review.append(h('div', { class: 'exrev ' + (ok ? 'ok' : ok === null ? 'skip' : 'no') },
           h('div', { class: 'exqhead' }, h('span', { class: 'exnum' }, (ok ? '✓ ' : '✗ ') + (k + 1)), g.title && g.title !== 'Review' ? h('span', { class: 'pill soft' }, g.title) : null, h('span', { class: 'pill soft' }, p.theory ? 'Theory' : 'Problem'),
-            (a.t || [])[k] ? h('span', { class: 'pill ' + (slow(k) ? 'slow' : 'soft') }, (slow(k) ? 'Slow · ' : '') + clock(a.t[k])) : null, usedHelp(a, k) ? h('span', { class: 'pill slow' }, 'Used help') : null),
+            (a.t || [])[k] ? h('span', { class: 'pill ' + (slow(k) ? 'slow' : 'soft') }, (slow(k) ? 'Slow · ' : '') + clock(a.t[k])) : null, usedHelp(a, k) ? h('span', { class: 'pill slow' }, 'Used help') : null, secondTry(a, k) ? h('span', { class: 'pill slow' }, 'Second try') : null),
           h('div', { class: 'exprompt', html: p.q }),
           h('div', { class: 'exyours', html: '<span>Your answer:</span> ' + yours }),
           ok ? null : h('div', { class: 'exright', html: '<span>Answer:</span> ' + S.keyHTML(p) }),

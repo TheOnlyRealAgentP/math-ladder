@@ -237,7 +237,7 @@
         const inp = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Answer ' + (i + 1), title: p.hint || '' });
         row.inp = inp; row.clear = () => { inp.value = ''; };
         if (p.hint || t === 'list' || t === 'set') q.append(h('div', { class: 'phint noprint' }, p.hint || (t === 'set' ? 'Separate the values with commas.' : 'Enter the values in order, separated by commas.')));
-        cell = inp;
+        cell = [inp, M.preview(inp, t)];
       }
       q.append(reveal);
       row.reveal = reveal;

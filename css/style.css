@@ -621,3 +621,9 @@ body.graphing .backdrop:not([hidden]) { display: block; }
 .exhow { margin-top: .6rem; color: var(--text); }
 .exhow ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
 .exhow li { margin: .3rem 0; line-height: 1.7; }
+.mprev { margin: .45rem 0 .2rem; padding: .35rem .7rem; border-left: 3px solid var(--accent); background: var(--panel2); border-radius: 0 8px 8px 0; font-size: 1.1rem; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.mprev span { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: .5rem; }
+.mprev.wait { border-left-color: var(--warn); color: var(--muted); font-size: .85rem; }
+.ansrow + .mprev { flex-basis: 100%; }
+.pa .mprev { font-size: .85rem; padding: .2rem .4rem; margin: .2rem 0 0; }
+.pa .mprev span { display: none; }
